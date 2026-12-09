@@ -1,0 +1,10 @@
+{
+  "rows": 1735,
+  "categories": 24,
+  "subcategories": 39,
+  "source_sha256": "634ddf12bc2bce559a126aca7fc3d8c0c49c26066fc1489ded2c57d2f5dfef23",
+  "source_unchanged": true,
+  "saved_detail_exact_match": true,
+  "summary_sum_matches": true,
+  "authoring_engine": "bundled openpyxl fallback: @oai/artifact-tool/index.js missing"
+}

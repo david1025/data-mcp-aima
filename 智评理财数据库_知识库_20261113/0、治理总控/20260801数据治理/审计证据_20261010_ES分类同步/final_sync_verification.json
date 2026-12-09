@@ -1,0 +1,16 @@
+{
+  "record_count": 1735,
+  "unique_field_names": 1717,
+  "majors": 24,
+  "minors": 39,
+  "auxiliary_minors": 33,
+  "auxiliary_batches": 5,
+  "all_manual_classifications_match_runtime": true,
+  "all_majors_and_minors_selectable": true,
+  "current_mapping_fields": 1613,
+  "uncovered_live_fields": 0,
+  "retained_historical_fields": 122,
+  "type_differences": [],
+  "source_unchanged": true,
+  "missing_navigation_links": []
+}

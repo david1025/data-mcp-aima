@@ -1,0 +1,8 @@
+﻿py : D:\下载软件\具体文档\Python\python.exe: can't open file 'E:\\AI\\knowledge\\cyd_knowledge\\career\\职业经验\\数据库架构\\智评理财数据库\\r
+un_net_metric_export.py': [Errno 2] No such file or directory
+At line:15 char:5301
++ ... t@trae.ai'; py -3 -u run_net_metric_export.py *> export_run_console.l ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (D:\下载软件\具体文档\Py...le or directory:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 

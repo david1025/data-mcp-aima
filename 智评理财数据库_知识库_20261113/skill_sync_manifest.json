@@ -1,0 +1,968 @@
+{
+  "$schema": "manifest v1.0",
+  "version": "1.0",
+  "created_at": "2026-08-09",
+  "last_built_at": "2026-11-13T16:10:11",
+  "last_builder_run": "2026-11-13T16:10:11",
+  "kb_root_default": "e:\\AI\\knowledge\\cyd_knowledge\\career\\职业经验\\数据库架构\\智评理财数据库",
+  "kb_root_env": "ZHIPING_KB_ROOT",
+  "skills_dir_default": "%USERPROFILE%\\.agents\\skills",
+  "manifest_relative_path": "./skill_sync_manifest.json",
+  "skills": {
+    "zhiping-data-export": {
+      "description": "智评理财数据库数据导出 skill（封装标准导出流程；步数与任务分类数以运行时注册表为准）",
+      "skill_md_path": "%USERPROFILE%\\.agents\\skills\\zhiping-data-export\\SKILL.md",
+      "required_docs": [
+        {
+          "path": "./AI导出任务执行流程指南.md",
+          "purpose": "主流程入口（标准执行流程 + 规范章节；版本与章节数以文档头部为准）",
+          "scan_status": {
+            "exists": true,
+            "type": "file"
+          }
+        },
+        {
+          "path": "./2、业务数据导出/数据提取规范.md",
+          "purpose": "最高层级指导文件（正式主编号规范；数量以文档头部/运行时为准）",
+          "scan_status": {
+            "exists": true,
+            "type": "file"
+          }
+        },
+        {
+          "path": "./2、业务数据导出/业务数据导出总览.md",
+          "purpose": "导出流程与文件命名规范",
+          "scan_status": {
+            "exists": true,
+            "type": "file"
+          }
+        },
+        {
+          "path": "./2、业务数据导出/操作流程规范文档.md",
+          "purpose": "操作流程强制规范（文档读取清单、共享代码查阅、自动多批次）",
+          "scan_status": {
+            "exists": true,
+            "type": "file"
+          }
+        },
+        {
+          "path": "./2、业务数据导出/新任务开发规范.md",
+          "purpose": "新增任务/适配器开发强制规范",
+          "scan_status": {
+            "exists": true,
+            "type": "file"
+          }
+        },
+        {
+          "path": "./2、业务数据导出/多业务主题任务拼接底层逻辑.md",
+          "purpose": "多业务主题任务拼接强制规范",
+          "scan_status": {
+            "exists": true,
+            "type": "file"
+          }
+        },
+        {
+          "path": "./2、业务数据导出/通用导出文件要求模板.md",
+          "purpose": "导出文件格式模板",
+          "scan_status": {
+            "exists": true,
+            "type": "file"
+          }
+        },
+        {
+          "path": "./2、业务数据导出/导出空值填充规则规范.md",
+          "purpose": "空值填充处理",
+          "scan_status": {
+            "exists": true,
+            "type": "file"
+          }
+        },
+        {
+          "path": "./2、业务数据导出/需求与实现映射矩阵.md",
+          "purpose": "需求→实现追溯",
+          "scan_status": {
+            "exists": true,
+            "type": "file"
+          }
+        },
+        {
+          "path": "./6、批量测试/README.md",
+          "purpose": "批量测试体系说明",
+          "scan_status": {
+            "exists": true,
+            "type": "file"
+          }
+        }
+      ],
+      "required_docs_conditional": [
+        {
+          "pattern": "./2、业务数据导出/{topic}/README.md",
+          "purpose": "按任务分类读取主题 README",
+          "trigger": "涉及具体业务主题"
+        },
+        {
+          "pattern": "./2、业务数据导出/{topic}/{topic}导出底层逻辑.md",
+          "purpose": "按任务分类读取主题底层逻辑",
+          "trigger": "涉及具体业务主题"
+        },
+        {
+          "pattern": "./1、数据库介绍/数据库字典/{db}_字典.md",
+          "purpose": "涉及数据表字典",
+          "trigger": "涉及对应数据库"
+        },
+        {
+          "pattern": "./1、数据库介绍/字典_中英文字段映射.md",
+          "purpose": "中英文字段双向查询",
+          "trigger": "需要中英字段映射"
+        },
+        {
+          "pattern": "./1、数据库介绍/字典_外键关系_人类可读版.md",
+          "purpose": "表间外键关系",
+          "trigger": "需要表间外键关系"
+        },
+        {
+          "pattern": "./5、纵向专项索引/分年份表追溯方式专项底层逻辑.md",
+          "purpose": "年份分表跨年追溯",
+          "trigger": "涉及年份分表跨年追溯"
+        },
+        {
+          "path": "./2、业务数据导出/净值计算指标衍生字段/净值计算指标衍生字段底层逻辑.md",
+          "purpose": "净值计算指标衍生字段底层逻辑（收益率>0概率 + 日期双口径 + 最大回撤持续时间/修复时间）",
+          "trigger": "涉及衍生字段统计（如 收益率>0概率、最大回撤持续时间/修复时间）"
+        },
+        {
+          "path": "./2、业务数据导出/产品选择/产品选择底层逻辑.md",
+          "purpose": "产品选择（子产品锚定）底层逻辑",
+          "trigger": "涉及产品锚定/确定 sub_id"
+        }
+      ],
+      "required_code": [
+        {
+          "path": "./scripts/batch/task_router.py",
+          "purpose": "任务路由主入口（TASK_CATEGORY_MAP、dispatch()、参数解析）",
+          "scan_status": {
+            "exists": true,
+            "type": "file"
+          }
+        },
+        {
+          "path": "./scripts/batch/adapters/",
+          "purpose": "业务适配器包（主题适配器，目录；数量以目录实核为准）",
+          "scan_status": {
+            "exists": true,
+            "type": "dir",
+            "file_count": 21
+          }
+        },
+        {
+          "path": "./scripts/batch/merge_engine.py",
+          "purpose": "多主题合并引擎",
+          "scan_status": {
+            "exists": true,
+            "type": "file"
+          }
+        },
+        {
+          "path": "./scripts/batch/agent.py",
+          "purpose": "Agent 执行循环",
+          "scan_status": {
+            "exists": true,
+            "type": "file"
+          }
+        },
+        {
+          "path": "./scripts/batch/batch_runner.py",
+          "purpose": "批量执行主入口",
+          "scan_status": {
+            "exists": true,
+            "type": "file"
+          }
+        },
+        {
+          "path": "./scripts/batch/task_path_config.py",
+          "purpose": "任务执行路径配置（v2.9）",
+          "scan_status": {
+            "exists": true,
+            "type": "file"
+          }
+        },
+        {
+          "path": "./scripts/confirmation_checklist.py",
+          "purpose": "确认项清单唯一权威数据源",
+          "scan_status": {
+            "exists": true,
+            "type": "file"
+          }
+        },
+        {
+          "path": "./scripts/export_confirmation.py",
+          "purpose": "确认函数实现（confirm_*；数量以运行时为准）",
+          "scan_status": {
+            "exists": true,
+            "type": "file"
+          }
+        },
+        {
+          "path": "./scripts/confirmation_inference.py",
+          "purpose": "存续模式推断（SURVIVAL_MODES）",
+          "scan_status": {
+            "exists": true,
+            "type": "file"
+          }
+        },
+        {
+          "path": "./scripts/query_engine.py",
+          "purpose": "统一查询引擎（mysql_query_basic_info、export_unified_excel）",
+          "scan_status": {
+            "exists": true,
+            "type": "file"
+          }
+        },
+        {
+          "path": "./scripts/data_extraction_utils.py",
+          "purpose": "数据提取规范工具库",
+          "scan_status": {
+            "exists": true,
+            "type": "file"
+          }
+        },
+        {
+          "path": "./scripts/path_manager.py",
+          "purpose": "路径管理（规范 37/38/39）",
+          "scan_status": {
+            "exists": true,
+            "type": "file"
+          }
+        },
+        {
+          "path": "./scripts/mydb_module.py",
+          "purpose": "MySQL 数据库连接模块",
+          "scan_status": {
+            "exists": true,
+            "type": "file"
+          }
+        },
+        {
+          "path": "./scripts/version_compat.py",
+          "purpose": "pandas 版本兼容层（v2.9）",
+          "scan_status": {
+            "exists": true,
+            "type": "file"
+          }
+        },
+        {
+          "path": "./scripts/data_integrity_checker.py",
+          "purpose": "数据完整性校验 IC-1~IC-5（v2.9）",
+          "scan_status": {
+            "exists": true,
+            "type": "file"
+          }
+        },
+        {
+          "path": "./scripts/targeted_reexport.py",
+          "purpose": "定向重导/选择性导出机制（v4.0 精细化管理，Step 10 联动）",
+          "scan_status": {
+            "exists": true,
+            "type": "file"
+          }
+        },
+        {
+          "path": "./scripts/scoped_query_builder.py",
+          "purpose": "待查集合 SQL 构建器（v3.0）",
+          "scan_status": {
+            "exists": true,
+            "type": "file"
+          }
+        },
+        {
+          "path": "./scripts/product_selection_utils.py",
+          "purpose": "产品选择（子产品锚定）：两段式匹配 + 代表性子产品口径",
+          "scan_status": {
+            "exists": true,
+            "type": "file"
+          }
+        },
+        {
+          "path": "./scripts/test_product_selection_utils.py",
+          "purpose": "product_selection_utils 单元测试（9 用例）",
+          "scan_status": {
+            "exists": true,
+            "type": "file"
+          }
+        },
+        {
+          "path": "./scripts/check_rules/",
+          "purpose": "检查规则子包（运行时 check_rules.list_rules()，目录）",
+          "scan_status": {
+            "exists": true,
+            "type": "dir",
+            "file_count": 27
+          }
+        },
+        {
+          "path": "./scripts/data_check_analyzer.py",
+          "purpose": "数据检查分析主引擎",
+          "scan_status": {
+            "exists": true,
+            "type": "file"
+          }
+        },
+        {
+          "path": "./scripts/check_report_generator.py",
+          "purpose": "Markdown 主报告生成器",
+          "scan_status": {
+            "exists": true,
+            "type": "file"
+          }
+        },
+        {
+          "path": "./scripts/check_appendix_generator.py",
+          "purpose": "Excel 附表生成器",
+          "scan_status": {
+            "exists": true,
+            "type": "file"
+          }
+        },
+        {
+          "path": "./scripts/uniqueness_checker.py",
+          "purpose": "唯一性检查引擎",
+          "scan_status": {
+            "exists": true,
+            "type": "file"
+          }
+        },
+        {
+          "path": "./scripts/task_timing.py",
+          "purpose": "任务计时（v2.8）",
+          "scan_status": {
+            "exists": true,
+            "type": "file"
+          }
+        },
+        {
+          "path": "./scripts/es_client.py",
+          "purpose": "ES 客户端（涉及 ES 时）",
+          "scan_status": {
+            "exists": true,
+            "type": "file"
+          }
+        }
+      ],
+      "runtime_counters": [
+        {
+          "name": "确认项总数",
+          "module": "scripts.confirmation_checklist",
+          "attribute": "_ITEMS",
+          "expected_count": 133,
+          "actual_count": 133,
+          "actual_count_at": "2026-11-13T16:09:45",
+          "path_resolved": "E:\\AI\\knowledge\\cyd_knowledge\\career\\职业经验\\数据库架构\\智评理财数据库\\scripts\\confirmation_checklist.py",
+          "previous_expected_count": 126
+        },
+        {
+          "name": "必填项数",
+          "module": "scripts.confirmation_checklist",
+          "attribute": "MANDATORY_ITEMS",
+          "expected_count": 10,
+          "actual_count": 10,
+          "actual_count_at": "2026-11-13T16:09:45",
+          "path_resolved": "E:\\AI\\knowledge\\cyd_knowledge\\career\\职业经验\\数据库架构\\智评理财数据库\\scripts\\confirmation_checklist.py",
+          "previous_expected_count": 11
+        },
+        {
+          "name": "主题总数",
+          "module": "scripts.confirmation_checklist",
+          "attribute": "TOPIC_ORDER",
+          "expected_count": 36,
+          "actual_count": 36,
+          "actual_count_at": "2026-11-13T16:09:45",
+          "path_resolved": "E:\\AI\\knowledge\\cyd_knowledge\\career\\职业经验\\数据库架构\\智评理财数据库\\scripts\\confirmation_checklist.py",
+          "previous_expected_count": 35
+        },
+        {
+          "name": "任务分类数",
+          "module": "scripts.batch.task_router",
+          "attribute": "TASK_CATEGORY_MAP",
+          "method": "grep_attribute",
+          "expected_count": 20,
+          "actual_count": 20,
+          "actual_count_at": "2026-11-13T16:09:45",
+          "path_resolved": "E:\\AI\\knowledge\\cyd_knowledge\\career\\职业经验\\数据库架构\\智评理财数据库\\scripts\\batch\\task_router.py",
+          "previous_expected_count": 19
+        },
+        {
+          "name": "confirm 函数总数",
+          "module": "scripts.export_confirmation",
+          "attribute": null,
+          "expected_count": 89,
+          "method": "grep_count",
+          "actual_count": 89,
+          "actual_count_at": "2026-11-13T16:09:45",
+          "path_resolved": "E:\\AI\\knowledge\\cyd_knowledge\\career\\职业经验\\数据库架构\\智评理财数据库\\scripts\\export_confirmation.py",
+          "previous_expected_count": 86
+        },
+        {
+          "name": "检查规则总数",
+          "module": "scripts.check_rules",
+          "attribute": "list_rules()",
+          "expected_count": 124,
+          "method": "call",
+          "actual_count": 124,
+          "actual_count_at": "2026-11-13T16:10:11",
+          "path_resolved": "E:\\AI\\knowledge\\cyd_knowledge\\career\\职业经验\\数据库架构\\智评理财数据库\\scripts\\check_rules",
+          "previous_expected_count": 119
+        },
+        {
+          "name": "机构类型关键词数",
+          "module": "scripts.batch.task_router",
+          "attribute": "ORG_TYPE_KEYWORDS",
+          "expected_count": 26,
+          "method": "grep_attribute",
+          "actual_count": 26,
+          "actual_count_at": "2026-11-13T16:10:11",
+          "path_resolved": "E:\\AI\\knowledge\\cyd_knowledge\\career\\职业经验\\数据库架构\\智评理财数据库\\scripts\\batch\\task_router.py"
+        },
+        {
+          "name": "存续模式数",
+          "module": "scripts.confirmation_inference",
+          "attribute": "SURVIVAL_MODES",
+          "expected_count": 6,
+          "actual_count": 6,
+          "actual_count_at": "2026-11-13T16:10:11",
+          "path_resolved": "E:\\AI\\knowledge\\cyd_knowledge\\career\\职业经验\\数据库架构\\智评理财数据库\\scripts\\confirmation_inference.py"
+        }
+      ]
+    },
+    "zhiping-data-check": {
+      "description": "智评理财数据库数据检查 skill（封装标准检查流程；规则数以 check_rules.list_rules() 为准）",
+      "skill_md_path": "%USERPROFILE%\\.agents\\skills\\zhiping-data-check\\SKILL.md",
+      "required_docs": [
+        {
+          "path": "./4、已有数据检查/AI数据检查执行流程指南.md",
+          "purpose": "主流程入口（标准检查流程；版本与步骤数以文档头部为准）",
+          "scan_status": {
+            "exists": true,
+            "type": "file"
+          }
+        },
+        {
+          "path": "./4、已有数据检查/第四部分_已有数据验证.md",
+          "purpose": "A1 规范文档（四维标准与规则语义）",
+          "scan_status": {
+            "exists": true,
+            "type": "file"
+          }
+        },
+        {
+          "path": "./4、已有数据检查/数据检查总览.md",
+          "purpose": "A2 导航文档（规则分类与入口索引）",
+          "scan_status": {
+            "exists": true,
+            "type": "file"
+          }
+        },
+        {
+          "path": "./2、业务数据导出/数据提取规范.md",
+          "purpose": "字段定义与值域约束",
+          "scan_status": {
+            "exists": true,
+            "type": "file"
+          }
+        }
+      ],
+      "required_docs_conditional": [
+        {
+          "pattern": "./2、业务数据导出/{topic}/{topic}导出底层逻辑.md",
+          "purpose": "字段映射、字典翻译、空值填充口径",
+          "trigger": "涉及具体业务主题"
+        },
+        {
+          "pattern": "./1、数据库介绍/数据库字典/{db}_字典.md",
+          "purpose": "数据表字典",
+          "trigger": "涉及对应数据库"
+        },
+        {
+          "pattern": "./5、纵向专项索引/检查规则体系_纵向索引.md",
+          "purpose": "检查规则纵向追溯",
+          "trigger": "需要纵向追溯"
+        },
+        {
+          "pattern": "./5、纵向专项索引/数据源与查询引擎_纵向索引.md",
+          "purpose": "ES 字段映射",
+          "trigger": "涉及 ES"
+        }
+      ],
+      "required_code": [
+        {
+          "path": "./scripts/data_check_analyzer.py",
+          "purpose": "检查分析主入口 run_data_check()",
+          "scan_status": {
+            "exists": true,
+            "type": "file"
+          }
+        },
+        {
+          "path": "./scripts/check_report_generator.py",
+          "purpose": "Markdown 主报告",
+          "scan_status": {
+            "exists": true,
+            "type": "file"
+          }
+        },
+        {
+          "path": "./scripts/check_appendix_generator.py",
+          "purpose": "Excel 附表",
+          "scan_status": {
+            "exists": true,
+            "type": "file"
+          }
+        },
+        {
+          "path": "./scripts/check_exemption.py",
+          "purpose": "豁免名单管理（v1.1）",
+          "scan_status": {
+            "exists": true,
+            "type": "file"
+          }
+        },
+        {
+          "path": "./scripts/data_corrector.py",
+          "purpose": "底层数据自动修正（R025/R026）",
+          "scan_status": {
+            "exists": true,
+            "type": "file"
+          }
+        },
+        {
+          "path": "./scripts/path_manager.py",
+          "purpose": "检查结果路径与文件命名权威",
+          "scan_status": {
+            "exists": true,
+            "type": "file"
+          }
+        },
+        {
+          "path": "./scripts/check_rules/",
+          "purpose": "规则注册表与各规则模块（目录）",
+          "scan_status": {
+            "exists": true,
+            "type": "dir",
+            "file_count": 27
+          }
+        },
+        {
+          "path": "./scripts/uniqueness_checker.py",
+          "purpose": "唯一性检查引擎",
+          "scan_status": {
+            "exists": true,
+            "type": "file"
+          }
+        },
+        {
+          "path": "./scripts/data_integrity_checker.py",
+          "purpose": "数据完整性校验 IC-1~IC-5",
+          "scan_status": {
+            "exists": true,
+            "type": "file"
+          }
+        }
+      ],
+      "runtime_counters": [
+        {
+          "name": "检查规则总数",
+          "module": "scripts.check_rules",
+          "attribute": "list_rules()",
+          "expected_count": 124,
+          "method": "call",
+          "actual_count": 124,
+          "actual_count_at": "2026-11-13T16:10:11",
+          "path_resolved": "E:\\AI\\knowledge\\cyd_knowledge\\career\\职业经验\\数据库架构\\智评理财数据库\\scripts\\check_rules",
+          "previous_expected_count": 119
+        },
+        {
+          "name": "check_rules 模块数",
+          "module": "scripts.check_rules",
+          "attribute": null,
+          "expected_count": 27,
+          "method": "file_count",
+          "actual_count": 27,
+          "actual_count_at": "2026-11-13T16:10:11",
+          "path_resolved": "E:\\AI\\knowledge\\cyd_knowledge\\career\\职业经验\\数据库架构\\智评理财数据库\\scripts\\check_rules",
+          "previous_expected_count": 26
+        },
+        {
+          "name": "豁免规则数",
+          "module": "scripts.check_exemption",
+          "attribute": null,
+          "expected_count": 12,
+          "method": "dir_count",
+          "extra_path": "./4、已有数据检查/豁免名单/",
+          "actual_count": 12,
+          "actual_count_at": "2026-11-13T16:10:11",
+          "path_resolved": "E:\\AI\\knowledge\\cyd_knowledge\\career\\职业经验\\数据库架构\\智评理财数据库\\scripts\\check_exemption.py"
+        }
+      ]
+    },
+    "zhiping-data-stats": {
+      "description": "智评理财数据库数据统计 skill（底稿检测→统计算法→排序→布局，注册表驱动可扩展）",
+      "skill_md_path": "%USERPROFILE%\\.agents\\skills\\zhiping-data-stats\\SKILL.md",
+      "status": "active",
+      "required_docs": [
+        {
+          "path": "./3、导出数据统计/导出数据统计底层逻辑.md",
+          "purpose": "主流程（底稿检测/统计算法/排序规则/表格式 + 伪代码）",
+          "scan_status": {
+            "exists": true,
+            "type": "file"
+          }
+        },
+        {
+          "path": "./3、导出数据统计/第三部分_导出数据统计.md",
+          "purpose": "框架文档（统计指标体系 + 方法）",
+          "scan_status": {
+            "exists": true,
+            "type": "file"
+          }
+        }
+      ],
+      "required_code": [
+        {
+          "path": "./scripts/stat_pipeline.py",
+          "purpose": "数据统计前置流程编排（底稿检测 + zhiping-data-export 导出触发 + run_statistics）",
+          "scan_status": {
+            "exists": true,
+            "type": "file"
+          }
+        },
+        {
+          "path": "./scripts/stat_engine.py",
+          "purpose": "通用统计算法库（求和/计数/中位数/加权 + 加权确认 + 验证）",
+          "scan_status": {
+            "exists": true,
+            "type": "file"
+          }
+        },
+        {
+          "path": "./scripts/stat_sort_rules.py",
+          "purpose": "统计展示排序规则（6 维度默认秩序 + 空值置尾 + 强制排序选择）",
+          "scan_status": {
+            "exists": true,
+            "type": "file"
+          }
+        },
+        {
+          "path": "./scripts/stat_table_format.py",
+          "purpose": "统计表格式规范（备注偏移/表头样式）+ 多表三布局",
+          "scan_status": {
+            "exists": true,
+            "type": "file"
+          }
+        },
+        {
+          "path": "./scripts/test_stat_engine.py",
+          "purpose": "统计链路单元测试（46 用例）",
+          "scan_status": {
+            "exists": true,
+            "type": "file"
+          }
+        },
+        {
+          "path": "./scripts/stat_positive_prob.py",
+          "purpose": "净值计算指标衍生字段：收益率>0 概率统计（注册表驱动 + 日期双口径强制选择 + valid=1 过滤 + 统计日期）",
+          "scan_status": {
+            "exists": true,
+            "type": "file"
+          }
+        },
+        {
+          "path": "./scripts/test_stat_positive_prob.py",
+          "purpose": "stat_positive_prob 单元测试（32 用例）",
+          "scan_status": {
+            "exists": true,
+            "type": "file"
+          }
+        },
+        {
+          "path": "./scripts/max_drawdown_time_utils.py",
+          "purpose": "最大回撤持续时间/修复时间衍生字段（双口径 stats/period + 纯函数 + 注册表 + DataFrame 追加列 + 连库取数）",
+          "scan_status": {
+            "exists": true,
+            "type": "file"
+          }
+        },
+        {
+          "path": "./scripts/test_max_drawdown_time_utils.py",
+          "purpose": "max_drawdown_time_utils 单元测试（30 用例）",
+          "scan_status": {
+            "exists": true,
+            "type": "file"
+          }
+        }
+      ],
+      "pending_modules": [
+        "scripts/stat_size.py",
+        "scripts/stat_coverage.py",
+        "scripts/stat_quality.py",
+        "scripts/stat_compare.py",
+        "scripts/stat_report.py"
+      ],
+      "runtime_counters": []
+    },
+    "lh-wealth-calculator": {
+      "description": "联合智评理财产品指标计算（指定净值重算）skill：基础库净值未及时更新、或库净值已更新但指标不符合要求时，用指定净值（本地文件/本地优先合并数据库）重算收益/风险/夏普等指标并导出 Excel。仅当用户显式点名时使用。",
+      "skill_md_path": "%USERPROFILE%\\.agents\\skills\\lh-wealth-calculator\\SKILL.md",
+      "status": "active",
+      "trigger": "explicit_only",
+      "skill_internal_docs": [
+        {
+          "path": "%USERPROFILE%\\.agents\\skills\\lh-wealth-calculator\\references\\interaction_flow.md",
+          "purpose": "Q1~Q7 强制交互流程 + 自检清单"
+        },
+        {
+          "path": "%USERPROFILE%\\.agents\\skills\\lh-wealth-calculator\\references\\data_requirements.md",
+          "purpose": "运行依赖 + 本地净值列校验与归一化"
+        },
+        {
+          "path": "%USERPROFILE%\\.agents\\skills\\lh-wealth-calculator\\references\\indicator_registry.md",
+          "purpose": "指标分组/前置依赖/Q5 交互速查"
+        },
+        {
+          "path": "%USERPROFILE%\\.agents\\skills\\lh-wealth-calculator\\references\\execution_rules.md",
+          "purpose": "驱动用法 + 计算执行规则 + 验收"
+        },
+        {
+          "path": "%USERPROFILE%\\.agents\\skills\\lh-wealth-calculator\\references\\净值数据模版.xlsx",
+          "purpose": "本地净值数据列模板"
+        }
+      ],
+      "required_docs": [
+        {
+          "path": "./2、业务数据导出/净值指标补充计算/净值指标补充计算底层逻辑.md",
+          "purpose": "引擎计算结果 -> 结果A 的字段映射/单位口径（本 skill 结果列参考）",
+          "scan_status": {
+            "exists": true,
+            "type": "file"
+          }
+        },
+        {
+          "path": "./skill_index.md",
+          "purpose": "第 4 节 lh-wealth-calculator 登记（触发场景/路径）",
+          "scan_status": {
+            "exists": true,
+            "type": "file"
+          }
+        }
+      ],
+      "required_code": [
+        {
+          "path": "./scripts/index_calculate/",
+          "purpose": "知识库权威指标计算引擎（IndexCalculator，与净值指标补充计算同一引擎）",
+          "scan_status": {
+            "exists": true,
+            "type": "dir",
+            "file_count": 66
+          }
+        },
+        {
+          "path": "./scripts/index_calculate/Param_Data.py",
+          "purpose": "数据库连接参数（环境变量 LH_DC_WEALTH_INVESTMENT_PASSWORD / LH_DC_TRUST_PASSWORD）",
+          "scan_status": {
+            "exists": true,
+            "type": "file"
+          }
+        },
+        {
+          "path": "./scripts/supplementary_calc/",
+          "purpose": "净值指标补充计算（与本 skill 互补、引擎同源）",
+          "scan_status": {
+            "exists": true,
+            "type": "dir",
+            "file_count": 7
+          }
+        }
+      ],
+      "runtime_counters": []
+    }
+  },
+  "build_instructions": {
+    "when_to_run": [
+      "知识库文档/代码有改名或移位时",
+      "新增/删除检查规则、确认项、业务主题时",
+      "知识库大版本更新后",
+      "漂移检测输出 FAIL 时"
+    ],
+    "how_to_run": [
+      "cd {KB_ROOT}",
+      "python tools/skill_manifest_builder.py"
+    ],
+    "what_it_does": [
+      "扫描所有 required_docs 路径，标记存在/缺失",
+      "扫描所有 required_code 路径，标记存在/缺失",
+      "运行时计数器由 scripts/ 实际值填充到 manifest.runtime_counters[].actual_count",
+      "更新 manifest 的 last_built_at / last_builder_run 时间戳"
+    ],
+    "last_run_status": "success"
+  },
+  "drift_check_instructions": {
+    "when_to_run": [
+      "每次知识库大版本更新后",
+      "每周/每月定期巡检",
+      "导出/检查任务出现异常时排查"
+    ],
+    "how_to_run": [
+      "cd {KB_ROOT}",
+      "python tools/check_skill_sync.py"
+    ],
+    "exit_codes": {
+      "0": "OK，全部路径有效 + 计数器一致",
+      "1": "WARN，部分路径失效或计数器漂移（不阻断，但建议修复）",
+      "2": "FAIL，关键路径缺失或计数器严重漂移（建议立即修复）"
+    }
+  },
+  "revision_history": [
+    {
+      "date": "2026-08-09",
+      "version": "1.0",
+      "change": "新建结构化清单（取代 skill_index.md）。配套 manifest_builder 与 check_skill_sync 两个工具。"
+    },
+    {
+      "date": "2026-09-10",
+      "version": "1.1",
+      "change": "新增 skills[\"lh-wealth-calculator\"]（指定净值重算，trigger=explicit_only）：技能落位 C 盘 .agents/skills/，复用知识库引擎 ./scripts/index_calculate/（不复制副本）；登记 skill_internal_docs 与 required_docs/required_code。"
+    },
+    {
+      "date": "2026-09-17",
+      "version": "1.2",
+      "change": "runtime_counters[\"任务分类数\"]（scripts.batch.task_router::TASK_CATEGORY_MAP）expected_count/actual_count 15→16：新增「逐日序列展示」任务分类（适配器 scripts/batch/adapters/daily_series.py → _exec_daily_series，共享模块 scripts/daily_series_export_utils.py）。其余计数器（确认项/必填项/主题/confirm 函数/检查规则等）由 tools/skill_manifest_builder.py 重新构建时统一刷新。"
+    },
+    {
+      "version": "1.3",
+      "date": "2026-09-17",
+      "change": "计数器口径同步（2026-09-17 逐日序列展示变更后）：zhiping-data-export/检查规则总数: 88→107；zhiping-data-check/检查规则总数: 88→107；zhiping-data-check/check_rules 模块数: 19→23；zhiping-data-check/豁免规则数: 7→11",
+      "basis": "用户 2026-09-17 指令「同时更新后面的计数器」"
+    },
+    {
+      "date": "2026-09-18",
+      "version": "1.4",
+      "change": "skills_dir_default 由硬编码用户名绝对路径 C:\\Users\\cuiya\\.agents\\skills 改为环境变量式 %USERPROFILE%\\.agents\\skills（消除与实机/多用户不符的硬编码，字段语义不变）"
+    },
+    {
+      "date": "2026-09-20",
+      "version": "1.5",
+      "change": "计数器期望口径对齐实时运行时：zhiping-data-export / zhiping-data-check 的「检查规则总数」expected_count 107→108（R098 于 2026-09-17 注册后的口径收口）。配合 tools/check_skill_sync.py v1.1「与实时运行时对账」新机制（此前只比对 manifest 内部快照，会假 OK）。",
+      "basis": "用户 2026-09-20 指令「增强 check_skill_sync」；runtime_stats_check.py 实测 108；skill_manifest_builder 重建 actual_count=108"
+    },
+    {
+      "date": "2026-09-20",
+      "version": "1.6",
+      "change": "去硬编码（铁律③「文档不许手写动态数量」）：skills[*].description 与 required_docs[*].purpose 中手写的动态数量/版本号全部改为指针式——export description「10 步流程 + 11 类任务分类」、check description「8 步流程 + 73 条规则」、purpose「v3.1 + 10 步 + 17 章」「44 项主编号规范」「11 个主题适配器」「66 个 confirm_*」「v1.1 + 8 步流程」。实测基准：任务分类 16、检查规则 108、confirm_* 77、正式主编号 49、confirm 函数 77。",
+      "basis": "zhiping-kb-audit §10 数据技能多维核验（维度三·动态数量零硬编码）；runtime_stats_check.py 2026-09-20 实测"
+    },
+    {
+      "date": "2026-09-21",
+      "version": "1.7",
+      "change": "检查规则总数计数器 108→109（zhiping-data-export / zhiping-data-check 各一处 expected_count/actual_count）：新增检查规则 R099「现金管理类产品必须为公募产品」（critical/compliance，模块 `scripts/check_rules/business_logic_rules.py` v1.2.0，登记入 `theme_linkage_registry.py` 的「现金管理确认项」主题 + `UNIVERSAL_RULES`），主编号 R001-R098→R001-R099（95→96 条），新增主编号起点 R100；唯一豁免 = 3 个机构专属私募现金管理类产品（`4、已有数据检查/豁免名单/R099_豁免名单.xlsx`）。同时 zhiping-data-check「豁免规则数」计数器 11→12（豁免名单目录实测文件数）。",
+      "basis": "用户 2026-09-21 指令「新增一个检查规则，现金管理类产品，必须是公募产品，唯一的豁免就是当前导出任务里的例外情况」；runtime_stats_check.py 2026-09-21 实测（已注册检查规则 109 / 主编号 96）"
+    },
+    {
+      "date": "2026-09-22",
+      "version": "1.8",
+      "change": "货架「导出范围」确认项改版带来的计数校准：zhiping-data-export / zhiping-data-check 的「确认项总数」计数器 113→114（新增确认项「机构维度货架路径」，「货架数据确认项」主题 4→5 项）、「confirm 函数总数」计数器 77→78（新增 `confirm_org_shelf_path`，同步 `scripts/export_confirmation.py` v1.8.0；口径为 builder 的 `^def confirm_[a-z_]+` 运行时计数）。其余计数器（必填项/主题/检查规则/任务分类等）不变。",
+      "basis": "用户 2026-09-22 指令（货架「导出范围」确认项改版）；2026-09-22 运行时实测（_ITEMS 114 / TOPIC_ORDER 32 / MANDATORY_ITEMS 11 / export_confirmation confirm 函数 78）；CHG-20260922-006"
+    },
+    {
+      "date": "2026-09-22",
+      "version": "1.9",
+      "change": "检查规则总数计数器 109→110（zhiping-data-export / zhiping-data-check 各一处 expected_count/actual_count）：新增检查规则 R100「货架层级非空与父级完整性检查」（critical/completeness，模块 `scripts/check_rules/shelf_and_distributor_rules.py` v1.1，登记入 `theme_linkage_registry.py` 的「货架数据确认项」主题），主编号 R001-R099→R001-R100（96→97 条），新增主编号起点 R101。其余计数器（确认项 114 / 主题 32 / 必填项 11 / 任务分类 16 等）不变。",
+      "basis": "用户 2026-09-22 指令（货架层级非空与父级完整性检查规则）；`runtime_stats_check.py` 2026-09-22 实测（已注册检查规则 110 / 主编号 97）；`tests/test_c100_shelf_hierarchy_rules.py`；CHG-20260922-009"
+    },
+    {
+      "date": "2026-09-23",
+      "version": "1.10",
+      "change": "检查规则总数计数器 110→111（zhiping-data-export / zhiping-data-check 各一处 expected_count）：新增检查规则 R101「最大回撤时间字段配对完整性检查」（critical/completeness，模块 `scripts/check_rules/completeness_rules.py` v1.1，登记入 `theme_linkage_registry.py` 的「净值计算指标确认项」主题），主编号 R001-R100→R001-R101（97→98 条），新增主编号起点 R102。其余计数器（确认项 114 / 主题 32 / 必填项 11 / 任务分类 16 等）不变。",
+      "basis": "用户 2026-09-23 指令「Use Skill: zhiping-kb-audit 再做一次」；`runtime_stats_check.py` 2026-09-23 实测（已注册检查规则 111 / 主编号 98）；`scripts/test_drawdown_time_export.py`；CHG-20260923-012 / -015"
+    },
+    {
+      "date": "2026-09-23",
+      "version": "1.11",
+      "change": "计数器口径同步（新增「浮动费率」业务主题 + 检查规则 R102-R105）：检查规则总数 111→115（zhiping-data-export / zhiping-data-check 各一处）、确认项总数 114→119、主题总数 32→33、任务分类数 16→17、confirm 函数总数 79→84、check_rules 模块数 23→24。",
+      "basis": "用户 2026-09-23 指令（新增浮动费率业务主题）；tools/skill_manifest_builder.py 重建实测；CHG-20260923-017"
+    },
+    {
+      "date": "2026-09-24",
+      "version": "1.12",
+      "change": "计数器快照重建 + manifest 路径去硬编码：manifest 于 2026-09-24T16:05 重建，expected=actual 对齐运行时——检查规则 115→117（新增 R106 浮动费率序号组内连续性 / R107 指定产品匹配结果提醒）、主编号 104、确认项 119→122、主题 33→34、任务分类 17→18、confirm 函数 84→86、check_rules 模块数 24→25、机构关键词 26、存续模式 6；同时将 skill_md_path(4) 与 lh-wealth-calculator skill_internal_docs(5) 由写死 `C:\\Users\\崔彦达\\...` 改为 `%USERPROFILE%\\.agents\\skills\\...`，配合 tools/check_skill_sync.py v1.2 的环境变量展开，修复本机 checker 必 FAIL 问题。",
+      "basis": "2026-09-24 全库审计（第五轮）；tools/skill_manifest_builder.py 2026-09-24T16:05 重建实测；python tools/check_skill_sync.py（4/4 OK）；CHG-20260924-011"
+    },
+    {
+      "date": "2026-09-28",
+      "version": "1.13",
+      "change": "第六轮全库审计（2026-09-28）：动态计数无变化（检查规则 117 / 主编号 104 / 确认项 122 / 主题 34 / 任务分类 18）；本轮为代码区/数据库介绍治理层/业务导出文档区/纵向根入口+MCP 版本与口径一致性修复（CHG-20260928-001~005）。",
+      "basis": "用户 2026-09-28「开始审计吧」；py -m pytest tests/ scripts/vertical scripts/batch/tests -q（837 passed）；python tools/check_skill_sync.py（4/4 OK）"
+    },
+    {
+      "version": "1.4",
+      "date": "2026-11-06",
+      "change": "计数器口径同步（产品机构主题）：zhiping-data-export / zhiping-data-check 的「检查规则总数」115→119、「check_rules 模块数」25→26；「确认项总数」119→126、「确认主题总数」33→35；「任务分类数」17→19",
+      "basis": "2026-11-06 全库审计（CHG-20261102-004）；runtime_stats_check 实测"
+    },
+    {
+      "version": "1.5",
+      "date": "2026-11-13",
+      "change": "计数器口径同步（胜率计算主题）：「检查规则总数」119→124、「check_rules 模块数」26→27；「确认项总数」126→133、「确认主题总数」35→36；「任务分类数」19→20；manifest expected_count 已随 builder 回填（不再停留在 actual 快照）",
+      "basis": "2026-11-13 全库审计（CHG-20261109-001 / CHG-20261113-001）；runtime_stats_check 实测"
+    },
+    {
+      "version": "1.6",
+      "date": "2026-11-13",
+      "change": "新增声明式 red_lines 清单（9 条红线，其中 4 条绑定事实源锚点），check_skill_sync.py 改为从 manifest 读取并校验事实源锚点，实现「文档红线变更 → 技能未同步」的自动告警",
+      "basis": "2026-11-13 第八轮审计遗留 P2 收口（CHG-20261113-003）"
+    }
+  ],
+  "red_lines": [
+    {
+      "clause": "先读后做",
+      "keyword": "必读"
+    },
+    {
+      "clause": "裁决链",
+      "keyword": "裁决链",
+      "source_doc": "0、治理总控/20260801数据治理/事实源差异台账.md",
+      "source_anchor": "数据库实况"
+    },
+    {
+      "clause": "不得擅自操作",
+      "keyword": "不得擅自",
+      "source_doc": "2、业务数据导出/数据提取规范.md",
+      "source_anchor": "强制确认"
+    },
+    {
+      "clause": "缺口即停",
+      "keyword": "AskUserQuestion"
+    },
+    {
+      "clause": "改动留痕",
+      "keyword": "版本登记四步"
+    },
+    {
+      "clause": "自检",
+      "keyword": "check_skill_sync"
+    },
+    {
+      "clause": "反幻觉·缺失即声明",
+      "keyword": "缺失即声明",
+      "source_doc": "0、治理总控/联信智评公司问答强制纪律.md",
+      "source_anchor": "禁止"
+    },
+    {
+      "clause": "反幻觉·常识查询",
+      "keyword": "基础常识定期更新文档",
+      "source_doc": "0、治理总控/基础常识定期更新文档.md",
+      "source_anchor": "常识"
+    },
+    {
+      "clause": "反幻觉·不得自行确认",
+      "keyword": "不得自行确认"
+    }
+  ]
+}

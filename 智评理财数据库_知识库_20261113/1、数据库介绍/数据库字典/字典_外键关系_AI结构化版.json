@@ -1,0 +1,3626 @@
+{
+  "metadata": {
+    "generated_at": "2026-06-26 11:29:29",
+    "total_relations": 325,
+    "description": "外键关系AI结构化版，供AI直接解析生成JOIN语句"
+  },
+  "foreign_keys": [
+    {
+      "source_table": "lh_dc_wealth_app_shelf_label_data",
+      "source_table_cn": "APP货架数据表",
+      "source_field": "org_id",
+      "target_table": "lh_dc_wealth_org",
+      "context": "关联lh_dc_wealth_org（关联字段为该表的id），获取发行机构名称或简称"
+    },
+    {
+      "source_table": "lh_dc_wealth_app_shelf_label_data",
+      "source_table_cn": "APP货架数据表",
+      "source_field": "product_code",
+      "target_table": "lh_dc_wealth_product的product_code",
+      "context": "关联lh_dc_wealth_product的product_code，获取产品信息"
+    },
+    {
+      "source_table": "lh_dc_wealth_app_shelf_label_data",
+      "source_table_cn": "APP货架数据表",
+      "source_field": "shelf_label",
+      "target_table": "lh_dc_wealth_app_shelf_label_source表的shelf_label_mark",
+      "context": "关联lh_dc_wealth_app_shelf_label_source表的shelf_label_mark（筛选org_id相同，valid=1，start_time<=data_capture_time，end_time为空或>=data_capture_time），获取货架标签信息。"
+    },
+    {
+      "source_table": "lh_dc_wealth_app_shelf_label_source",
+      "source_table_cn": "APP货架体系表",
+      "source_field": "org_id",
+      "target_table": "lh_dc_wealth_org",
+      "context": "关联lh_dc_wealth_org（关联字段为该表的id），获取发行机构名称或简称"
+    },
+    {
+      "source_table": "lh_dc_wealth_app_shelf_label_source",
+      "source_table_cn": "APP货架体系表",
+      "source_field": "shelf_label_mark",
+      "target_table": "lh_dc_wealth_app_shelf_label_data表的shelf_label",
+      "context": "关联lh_dc_wealth_app_shelf_label_data表的shelf_label（筛选org_id相同，valid=1，start_time<=data_capture_time，end_time为空或>=data_capture_time）。"
+    },
+    {
+      "source_table": "lh_dc_wealth_app_daily_product_data",
+      "source_table_cn": "APP每日产品表",
+      "source_field": "sale_org_id",
+      "target_table": "lh_dc_wealth_org",
+      "context": "关联lh_dc_wealth_org（关联字段为该表的id），获取发行机构名称或简称"
+    },
+    {
+      "source_table": "lh_dc_wealth_app_daily_product_data",
+      "source_table_cn": "APP每日产品表",
+      "source_field": "issue_org_id",
+      "target_table": "lh_dc_wealth_org",
+      "context": "关联lh_dc_wealth_org（关联字段为该表的id），获取发行机构名称或简称"
+    },
+    {
+      "source_table": "lh_dc_wealth_app_daily_product_data",
+      "source_table_cn": "APP每日产品表",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息"
+    },
+    {
+      "source_table": "lh_dc_wealth_app_product_data",
+      "source_table_cn": "APP产品汇总表",
+      "source_field": "sale_org_id",
+      "target_table": "lh_dc_wealth_org",
+      "context": "关联lh_dc_wealth_org（关联字段为该表的id），获取发行机构名称或简称"
+    },
+    {
+      "source_table": "lh_dc_wealth_app_product_data",
+      "source_table_cn": "APP产品汇总表",
+      "source_field": "issue_org_id",
+      "target_table": "lh_dc_wealth_org",
+      "context": "关联lh_dc_wealth_org（关联字段为该表的id），获取发行机构名称或简称"
+    },
+    {
+      "source_table": "lh_dc_wealth_app_product_data",
+      "source_table_cn": "APP产品汇总表",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息"
+    },
+    {
+      "source_table": "lh_dc_wealth_cash_tool_detail",
+      "source_table_cn": "APP现金宝组合详情表",
+      "source_field": "cash_id",
+      "target_table": "lh_dc_wealth_cash_tool表的cash_id",
+      "context": "关联lh_dc_wealth_cash_tool表的cash_id，获取现金宝组合基本信息"
+    },
+    {
+      "source_table": "lh_dc_wealth_cash_tool_detail",
+      "source_table_cn": "APP现金宝组合详情表",
+      "source_field": "underlying_product_code",
+      "target_table": "lh_dc_wealth_product的product_code",
+      "context": "关联lh_dc_wealth_product的product_code，获取产品信息"
+    },
+    {
+      "source_table": "lh_dc_wealth_cash_tool_detail",
+      "source_table_cn": "APP现金宝组合详情表",
+      "source_field": "underlying_sale_code",
+      "target_table": "lh_dc_wealth_sub_product的product_code",
+      "context": "关联lh_dc_wealth_sub_product的product_code+sale_code，获取子产品信息"
+    },
+    {
+      "source_table": "lh_dc_wealth_app_data_parse",
+      "source_table_cn": "APP剩余额度数据表",
+      "source_field": "org_id",
+      "target_table": "lh_dc_wealth_org",
+      "context": "关联lh_dc_wealth_org（关联字段为该表的id），获取发行机构名称或简称"
+    },
+    {
+      "source_table": "lh_dc_wealth_app_data_parse",
+      "source_table_cn": "APP剩余额度数据表",
+      "source_field": "product_code",
+      "target_table": "lh_dc_wealth_product的product_code",
+      "context": "关联lh_dc_wealth_product的product_code，获取产品信息"
+    },
+    {
+      "source_table": "lh_dc_wealth_app_data_parse",
+      "source_table_cn": "APP剩余额度数据表",
+      "source_field": "bank_inner_code",
+      "target_table": "lh_dc_wealth_sub_product表的sale_code",
+      "context": "关联lh_dc_wealth_sub_product表的sale_code，获取子产品基本信息"
+    },
+    {
+      "source_table": "lh_dc_wealth_product",
+      "source_table_cn": "母产品基本信息表",
+      "source_field": "raising_type",
+      "target_table": "lh_dc_wealth_constant_dict字典表",
+      "context": "关联lh_dc_wealth_constant_dict字典表，并筛选dict_type='raising_type'，获取字典值"
+    },
+    {
+      "source_table": "lh_dc_wealth_product",
+      "source_table_cn": "母产品基本信息表",
+      "source_field": "raising_currency",
+      "target_table": "lh_dc_wealth_constant_dict字典表",
+      "context": "关联lh_dc_wealth_constant_dict字典表，并筛选dict_type='currency'，获取字典值"
+    },
+    {
+      "source_table": "lh_dc_wealth_product",
+      "source_table_cn": "母产品基本信息表",
+      "source_field": "principal_currency",
+      "target_table": "lh_dc_wealth_constant_dict字典表",
+      "context": "关联lh_dc_wealth_constant_dict字典表，并筛选dict_type='currency'，获取字典值"
+    },
+    {
+      "source_table": "lh_dc_wealth_product",
+      "source_table_cn": "母产品基本信息表",
+      "source_field": "revenue_currency",
+      "target_table": "lh_dc_wealth_constant_dict字典表",
+      "context": "关联lh_dc_wealth_constant_dict字典表，并筛选dict_type='currency'，获取字典值"
+    },
+    {
+      "source_table": "lh_dc_wealth_product",
+      "source_table_cn": "母产品基本信息表",
+      "source_field": "actual_raising_statement",
+      "target_table": "lh_dc_wealth_constant_dict字典表",
+      "context": "关联lh_dc_wealth_constant_dict字典表，并筛选dict_type='actual_raising_statement'，获取字典值"
+    },
+    {
+      "source_table": "lh_dc_wealth_product",
+      "source_table_cn": "母产品基本信息表",
+      "source_field": "oper_pattern",
+      "target_table": "lh_dc_wealth_constant_dict字典表",
+      "context": "关联lh_dc_wealth_constant_dict字典表，并筛选dict_type='oper_pattern'，获取字典值"
+    },
+    {
+      "source_table": "lh_dc_wealth_product",
+      "source_table_cn": "母产品基本信息表",
+      "source_field": "open_type",
+      "target_table": "lh_dc_wealth_constant_dict字典表",
+      "context": "关联lh_dc_wealth_constant_dict字典表，并筛选dict_type='open_type'，获取字典值"
+    },
+    {
+      "source_table": "lh_dc_wealth_product",
+      "source_table_cn": "母产品基本信息表",
+      "source_field": "open_type2",
+      "target_table": "lh_dc_wealth_constant_dict字典表",
+      "context": "关联lh_dc_wealth_constant_dict字典表，并筛选dict_type='open_type2'，获取字典值"
+    },
+    {
+      "source_table": "lh_dc_wealth_product",
+      "source_table_cn": "母产品基本信息表",
+      "source_field": "product_status",
+      "target_table": "lh_dc_wealth_constant_dict字典表",
+      "context": "关联lh_dc_wealth_constant_dict字典表，并筛选dict_type='product_status'，获取字典值"
+    },
+    {
+      "source_table": "lh_dc_wealth_product",
+      "source_table_cn": "母产品基本信息表",
+      "source_field": "is_embedded_type",
+      "target_table": "lh_dc_wealth_constant_dict字典表",
+      "context": "关联lh_dc_wealth_constant_dict字典表，并筛选dict_type='struct_type'，获取字典值"
+    },
+    {
+      "source_table": "lh_dc_wealth_product",
+      "source_table_cn": "母产品基本信息表",
+      "source_field": "org_id",
+      "target_table": "lh_dc_wealth_org",
+      "context": "关联lh_dc_wealth_org（关联字段为该表的id），获取发行机构名称或简称"
+    },
+    {
+      "source_table": "lh_dc_wealth_code_change_history",
+      "source_table_cn": "母产品登记编码变更记录表",
+      "source_field": "product_id",
+      "target_table": "lh_dc_wealth_product的product_id",
+      "context": "关联lh_dc_wealth_product的product_id，获取产品信息"
+    },
+    {
+      "source_table": "lh_dc_wealth_code_change_history",
+      "source_table_cn": "母产品登记编码变更记录表",
+      "source_field": "product_code_new",
+      "target_table": "lh_dc_wealth_product的product_code",
+      "context": "关联lh_dc_wealth_product的product_code，获取产品信息"
+    },
+    {
+      "source_table": "lh_dc_wealth_code_change_history",
+      "source_table_cn": "母产品登记编码变更记录表",
+      "source_field": "org_id_new",
+      "target_table": "lh_dc_wealth_org",
+      "context": "关联lh_dc_wealth_org（关联字段为该表的id），获取发行机构名称或简称"
+    },
+    {
+      "source_table": "lh_dc_wealth_code_change_history",
+      "source_table_cn": "母产品登记编码变更记录表",
+      "source_field": "org_id_old",
+      "target_table": "lh_dc_wealth_org",
+      "context": "关联lh_dc_wealth_org（关联字段为该表的id），获取发行机构名称或简称"
+    },
+    {
+      "source_table": "lh_dc_wealth_code_change_history",
+      "source_table_cn": "母产品登记编码变更记录表",
+      "source_field": "change_reason",
+      "target_table": "lh_dc_wealth_constant_dict字典表",
+      "context": "关联lh_dc_wealth_constant_dict字典表，并筛选dict_type='change_reason'，获取字典值"
+    },
+    {
+      "source_table": "lh_dc_wealth_sub_product",
+      "source_table_cn": "子产品基本信息表",
+      "source_field": "actual_raising_statement",
+      "target_table": "lh_dc_wealth_constant_dict字典表",
+      "context": "关联lh_dc_wealth_constant_dict字典表，并筛选dict_type='actual_raising_statement'，获取字典值"
+    },
+    {
+      "source_table": "lh_dc_wealth_sub_product",
+      "source_table_cn": "子产品基本信息表",
+      "source_field": "internal_rating",
+      "target_table": "lh_dc_wealth_constant_dict字典表",
+      "context": "关联lh_dc_wealth_constant_dict字典表，并筛选dict_type='internal_rating'，获取字典值"
+    },
+    {
+      "source_table": "lh_dc_wealth_sub_product",
+      "source_table_cn": "子产品基本信息表",
+      "source_field": "product_revenue_type",
+      "target_table": "lh_dc_wealth_constant_dict字典表",
+      "context": "关联lh_dc_wealth_constant_dict字典表，并筛选dict_type='product_revenue_type'，获取字典值"
+    },
+    {
+      "source_table": "lh_dc_wealth_sub_product",
+      "source_table_cn": "子产品基本信息表",
+      "source_field": "product_status",
+      "target_table": "lh_dc_wealth_constant_dict字典表",
+      "context": "关联lh_dc_wealth_constant_dict字典表，并筛选dict_type='product_status'，获取字典值"
+    },
+    {
+      "source_table": "lh_dc_wealth_sub_product",
+      "source_table_cn": "子产品基本信息表",
+      "source_field": "struct_type",
+      "target_table": "lh_dc_wealth_constant_dict字典表",
+      "context": "关联lh_dc_wealth_constant_dict字典表，并筛选dict_type='struct_type'，获取字典值"
+    },
+    {
+      "source_table": "lh_dc_wealth_sub_product",
+      "source_table_cn": "子产品基本信息表",
+      "source_field": "org_id",
+      "target_table": "lh_dc_wealth_org",
+      "context": "关联lh_dc_wealth_org（关联字段为该表的id），获取发行机构名称或简称"
+    },
+    {
+      "source_table": "lh_dc_wealth_inner_code_change_history",
+      "source_table_cn": "子产品销售代码变更记录表",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息"
+    },
+    {
+      "source_table": "lh_dc_wealth_product_series",
+      "source_table_cn": "理财产品所属系列信息表",
+      "source_field": "product_id",
+      "target_table": "lh_dc_wealth_product的product_id",
+      "context": "关联lh_dc_wealth_product的product_id，获取产品信息"
+    },
+    {
+      "source_table": "lh_dc_wealth_product_series",
+      "source_table_cn": "理财产品所属系列信息表",
+      "source_field": "series_id",
+      "target_table": "lh_dc_wealth_series表的series_id",
+      "context": "关联lh_dc_wealth_series表的series_id，获取产品一级系列标签"
+    },
+    {
+      "source_table": "lh_dc_wealth_product_series",
+      "source_table_cn": "理财产品所属系列信息表",
+      "source_field": "sub_series_id",
+      "target_table": "lh_dc_wealth_sub_series表的sub_series_id",
+      "context": "关联lh_dc_wealth_sub_series表的sub_series_id，获取产品二级系列标签"
+    },
+    {
+      "source_table": "lh_dc_wealth_series",
+      "source_table_cn": "理财公司产品系列信息表",
+      "source_field": "org_id",
+      "target_table": "lh_dc_wealth_org",
+      "context": "关联lh_dc_wealth_org（关联字段为该表的id），获取发行机构名称或简称"
+    },
+    {
+      "source_table": "lh_dc_wealth_sub_series",
+      "source_table_cn": "理财公司产品子系列（二级系列）信息表",
+      "source_field": "org_id",
+      "target_table": "lh_dc_wealth_org",
+      "context": "关联lh_dc_wealth_org（关联字段为该表的id），获取发行机构名称或简称"
+    },
+    {
+      "source_table": "lh_dc_wealth_product_series_relation",
+      "source_table_cn": "理财产品与系列信息表",
+      "source_field": "product_id",
+      "target_table": "lh_dc_wealth_product的product_id",
+      "context": "关联lh_dc_wealth_product的product_id，获取产品信息"
+    },
+    {
+      "source_table": "lh_dc_wealth_product_series_relation",
+      "source_table_cn": "理财产品与系列信息表",
+      "source_field": "series_id",
+      "target_table": "lh_dc_wealth_series表的series_id",
+      "context": "关联lh_dc_wealth_series表的series_id，获取产品一级系列标签"
+    },
+    {
+      "source_table": "lh_dc_wealth_affiliate_agencies",
+      "source_table_cn": "产品代销机构信息表",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息"
+    },
+    {
+      "source_table": "lh_dc_wealth_affiliate_agencies",
+      "source_table_cn": "产品代销机构信息表",
+      "source_field": "org_id",
+      "target_table": "lh_dc_wealth_org",
+      "context": "关联lh_dc_wealth_org（关联字段为该表的id），获取发行机构名称或简称"
+    },
+    {
+      "source_table": "lh_dc_wealth_product_risk_adjust",
+      "source_table_cn": "代销机构风险等级调整表",
+      "source_field": "product_code",
+      "target_table": "lh_dc_wealth_product的product_code",
+      "context": "关联lh_dc_wealth_product的product_code，获取产品信息"
+    },
+    {
+      "source_table": "lh_dc_wealth_chinawealth_affiliate_agencies",
+      "source_table_cn": "理财网产品代销机构信息表",
+      "source_field": "product_code",
+      "target_table": "lh_dc_wealth_product的product_code",
+      "context": "关联lh_dc_wealth_product的product_code，获取产品信息"
+    },
+    {
+      "source_table": "lh_dc_wealth_contract_agency",
+      "source_table_cn": "发行机构签约代销机构表",
+      "source_field": "bank_id",
+      "target_table": "lh_dc_wealth_org",
+      "context": "关联lh_dc_wealth_org（关联字段为该表的id），获取发行机构名称或简称"
+    },
+    {
+      "source_table": "lh_dc_wealth_contract_agency",
+      "source_table_cn": "发行机构签约代销机构表",
+      "source_field": "sales_agency_id",
+      "target_table": "lh_dc_wealth_org",
+      "context": "关联lh_dc_wealth_org（关联字段为该表的id），获取发行机构名称或简称"
+    },
+    {
+      "source_table": "lh_dc_wealth_product_open_date",
+      "source_table_cn": "产品开放日期信息表",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息"
+    },
+    {
+      "source_table": "lh_dc_wealth_purchase",
+      "source_table_cn": "产品购买规则表",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息"
+    },
+    {
+      "source_table": "lh_dc_wealth_purchase",
+      "source_table_cn": "产品购买规则表",
+      "source_field": "customer_type",
+      "target_table": "lh_dc_wealth_constant_dict字典表",
+      "context": "关联lh_dc_wealth_constant_dict字典表，并筛选dict_type='customer_type'，获取字典值"
+    },
+    {
+      "source_table": "lh_dc_wealth_purchase",
+      "source_table_cn": "产品购买规则表",
+      "source_field": "sales_channel",
+      "target_table": "lh_dc_wealth_constant_dict字典表",
+      "context": "关联lh_dc_wealth_constant_dict字典表，并筛选dict_type='sales_channel'，获取字典值"
+    },
+    {
+      "source_table": "lh_dc_wealth_purchase",
+      "source_table_cn": "产品购买规则表",
+      "source_field": "subscription_frequency_unit",
+      "target_table": "lh_dc_wealth_constant_dict字典表",
+      "context": "关联lh_dc_wealth_constant_dict字典表，并筛选dict_type='subscription_frequency_unit'，获取字典值"
+    },
+    {
+      "source_table": "lh_dc_wealth_purchase",
+      "source_table_cn": "产品购买规则表",
+      "source_field": "subscription_period_unit",
+      "target_table": "lh_dc_wealth_constant_dict字典表",
+      "context": "关联lh_dc_wealth_constant_dict字典表，并筛选dict_type='subscription_period_unit'，获取字典值"
+    },
+    {
+      "source_table": "lh_dc_wealth_redemption",
+      "source_table_cn": "产品赎回规则表",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息"
+    },
+    {
+      "source_table": "lh_dc_wealth_redemption",
+      "source_table_cn": "产品赎回规则表",
+      "source_field": "redemption_frequency_unit",
+      "target_table": "lh_dc_wealth_constant_dict字典表",
+      "context": "关联lh_dc_wealth_constant_dict字典表，并筛选dict_type='subscription_frequency_unit'，获取字典值"
+    },
+    {
+      "source_table": "lh_dc_wealth_redemption",
+      "source_table_cn": "产品赎回规则表",
+      "source_field": "redemption_period_units",
+      "target_table": "lh_dc_wealth_constant_dict字典表",
+      "context": "关联lh_dc_wealth_constant_dict字典表，并筛选dict_type='subscription_period_unit'，获取字典值"
+    },
+    {
+      "source_table": "lh_dc_wealth_redemption_date",
+      "source_table_cn": "产品分批赎回规则表",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息"
+    },
+    {
+      "source_table": "lh_dc_wealth_commision_charge",
+      "source_table_cn": "产品固定费率表",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息"
+    },
+    {
+      "source_table": "lh_dc_wealth_progressive_commission_charge",
+      "source_table_cn": "产品累进费率表",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息"
+    },
+    {
+      "source_table": "lh_dc_wealth_progressive_commission_charge",
+      "source_table_cn": "产品累进费率表",
+      "source_field": "fee_type",
+      "target_table": "lh_dc_wealth_constant_dict字典表",
+      "context": "关联lh_dc_wealth_constant_dict字典表，并筛选dict_type='fee_type'，获取字典值"
+    },
+    {
+      "source_table": "lh_dc_wealth_floating_commision_charge",
+      "source_table_cn": "产品浮动管理费率表",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息"
+    },
+    {
+      "source_table": "lh_dc_wealth_floating_commision_charge",
+      "source_table_cn": "产品浮动管理费率表",
+      "source_field": "billing_basis",
+      "target_table": "lh_dc_wealth_constant_dict字典表",
+      "context": "关联lh_dc_wealth_constant_dict字典表，并筛选dict_type='billing_basis'，获取字典值"
+    },
+    {
+      "source_table": "lh_dc_wealth_floating_commision_charge",
+      "source_table_cn": "产品浮动管理费率表",
+      "source_field": "calculation_method",
+      "target_table": "lh_dc_wealth_constant_dict字典表",
+      "context": "关联lh_dc_wealth_constant_dict字典表，并筛选dict_type='calculation_method'，获取字典值"
+    },
+    {
+      "source_table": "lh_dc_wealth_floating_commision_charge",
+      "source_table_cn": "产品浮动管理费率表",
+      "source_field": "after_collection_yield_min",
+      "target_table": "lh_dc_wealth_constant_dict字典表",
+      "context": "关联lh_dc_wealth_constant_dict字典表，并筛选dict_type='after_collection_yield_baseline'，获取字典值"
+    },
+    {
+      "source_table": "lh_dc_wealth_performance_benchmark",
+      "source_table_cn": "产品当前业绩比较基准表",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息"
+    },
+    {
+      "source_table": "lh_dc_wealth_performance_benchmark",
+      "source_table_cn": "产品当前业绩比较基准表",
+      "source_field": "benchmark_form",
+      "target_table": "lh_dc_wealth_constant_dict字典表",
+      "context": "关联lh_dc_wealth_constant_dict字典表，并筛选dict_type='benchmark_form'，获取字典值"
+    },
+    {
+      "source_table": "lh_dc_wealth_benchmark_numeric",
+      "source_table_cn": "数值型业绩比较基准历史数据表",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息"
+    },
+    {
+      "source_table": "lh_dc_wealth_benchmark_index",
+      "source_table_cn": "指数型业绩比较基准历史数据表",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息"
+    },
+    {
+      "source_table": "lh_dc_wealth_benchmark_index",
+      "source_table_cn": "指数型业绩比较基准历史数据表",
+      "source_field": "index_id",
+      "target_table": "lh_dc_wealth_index_info",
+      "context": "关联lh_dc_wealth_index_info(关联字段为该表的id)获取指数基本信息，关联lh_dc_wealth_index_data(关联字段为该表的index_id)获取指数的历史数据"
+    },
+    {
+      "source_table": "lh_dc_wealth_benchmark_index",
+      "source_table_cn": "指数型业绩比较基准历史数据表",
+      "source_field": "index_id",
+      "target_table": "lh_dc_wealth_index_data",
+      "context": "关联lh_dc_wealth_index_info(关联字段为该表的id)获取指数基本信息，关联lh_dc_wealth_index_data(关联字段为该表的index_id)获取指数的历史数据"
+    },
+    {
+      "source_table": "lh_dc_wealth_benchmark_floating",
+      "source_table_cn": "指数型业绩比较基准浮动部分表",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息"
+    },
+    {
+      "source_table": "lh_dc_wealth_struct_benchmark",
+      "source_table_cn": "条件型业绩比较基准历史数据表",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息"
+    },
+    {
+      "source_table": "lh_dc_wealth_index_info",
+      "source_table_cn": "参考指数基本信息表",
+      "source_field": "id",
+      "target_table": "lh_dc_wealth_index_data表的index_id",
+      "context": "关联lh_dc_wealth_index_data表的index_id，获取指数历史数据"
+    },
+    {
+      "source_table": "lh_dc_wealth_index_info",
+      "source_table_cn": "参考指数基本信息表",
+      "source_field": "index_classification",
+      "target_table": "lh_dc_wealth_constant_dict字典表",
+      "context": "关联lh_dc_wealth_constant_dict字典表，并筛选dict_type='index_classification'，获取字典值"
+    },
+    {
+      "source_table": "lh_dc_wealth_index_info",
+      "source_table_cn": "参考指数基本信息表",
+      "source_field": "index_type",
+      "target_table": "lh_dc_wealth_constant_dict字典表",
+      "context": "关联lh_dc_wealth_constant_dict字典表，并筛选dict_type='index_type'，获取字典值"
+    },
+    {
+      "source_table": "lh_dc_wealth_index_data",
+      "source_table_cn": "业绩比较基准参考指数的基本信息",
+      "source_field": "index_id",
+      "target_table": "lh_dc_wealth_index_info的id",
+      "context": "关联lh_dc_wealth_index_info的id，获取指数的基本信息"
+    },
+    {
+      "source_table": "lh_dc_wealth_product_investment_scope",
+      "source_table_cn": "产品当前投资范围表",
+      "source_field": "product_id",
+      "target_table": "lh_dc_wealth_product的product_id",
+      "context": "关联lh_dc_wealth_product的product_id，获取产品信息"
+    },
+    {
+      "source_table": "lh_dc_wealth_product_investment_scope",
+      "source_table_cn": "产品当前投资范围表",
+      "source_field": "investment_type",
+      "target_table": "lh_dc_wealth_constant_dict字典表",
+      "context": "关联lh_dc_wealth_constant_dict字典表，并筛选dict_type='investment_type'，获取字典值"
+    },
+    {
+      "source_table": "lh_dc_wealth_product_investment_scope_his",
+      "source_table_cn": "产品历史投资范围表",
+      "source_field": "product_id",
+      "target_table": "lh_dc_wealth_product的product_id",
+      "context": "关联lh_dc_wealth_product的product_id，获取产品信息"
+    },
+    {
+      "source_table": "lh_dc_wealth_product_investment_scope_his",
+      "source_table_cn": "产品历史投资范围表",
+      "source_field": "investment_type",
+      "target_table": "lh_dc_wealth_constant_dict字典表",
+      "context": "关联lh_dc_wealth_constant_dict字典表，并筛选dict_type='investment_type'，获取字典值"
+    },
+    {
+      "source_table": "lh_cal_wealth_classification",
+      "source_table_cn": "当前投资性质分类表",
+      "source_field": "product_id",
+      "target_table": "lh_dc_wealth_product的product_id",
+      "context": "关联lh_dc_wealth_product的product_id，获取产品信息"
+    },
+    {
+      "source_table": "lh_cal_wealth_classification",
+      "source_table_cn": "当前投资性质分类表",
+      "source_field": "investment_type",
+      "target_table": "lh_dc_wealth_constant_dict字典表",
+      "context": "关联lh_dc_wealth_constant_dict字典表，并筛选dict_type='investment_type'，获取字典值"
+    },
+    {
+      "source_table": "lh_cal_wealth_classification_history",
+      "source_table_cn": "历史投资性质分类表",
+      "source_field": "product_id",
+      "target_table": "lh_dc_wealth_product的product_id",
+      "context": "关联lh_dc_wealth_product的product_id，获取产品信息"
+    },
+    {
+      "source_table": "lh_cal_wealth_classification_history",
+      "source_table_cn": "历史投资性质分类表",
+      "source_field": "investment_type",
+      "target_table": "lh_dc_wealth_constant_dict字典表",
+      "context": "关联lh_dc_wealth_constant_dict字典表，并筛选dict_type='investment_type'，获取字典值"
+    },
+    {
+      "source_table": "lh_dc_wealth_classification_official",
+      "source_table_cn": "当前投资分类（监管规则）表",
+      "source_field": "product_id",
+      "target_table": "lh_dc_wealth_product的product_id",
+      "context": "关联lh_dc_wealth_product的product_id，获取产品信息"
+    },
+    {
+      "source_table": "lh_dc_wealth_classification_official_history",
+      "source_table_cn": "历史投资分类（监管规则）表",
+      "source_field": "product_id",
+      "target_table": "lh_dc_wealth_product的product_id",
+      "context": "关联lh_dc_wealth_product的product_id，获取产品信息"
+    },
+    {
+      "source_table": "lh_dc_wealth_asset_direct_details",
+      "source_table_cn": "前十大底层资产（直接投资）表",
+      "source_field": "product_id",
+      "target_table": "lh_dc_wealth_product的product_id",
+      "context": "关联lh_dc_wealth_product的product_id，获取产品信息"
+    },
+    {
+      "source_table": "lh_dc_wealth_asset_direct_details",
+      "source_table_cn": "前十大底层资产（直接投资）表",
+      "source_field": "primary_asset_classify",
+      "target_table": "lh_dc_wealth_constant_dict字典表",
+      "context": "关联lh_dc_wealth_constant_dict字典表，并筛选dict_type='primary_asset_classify'，获取字典值"
+    },
+    {
+      "source_table": "lh_dc_wealth_asset_direct_details",
+      "source_table_cn": "前十大底层资产（直接投资）表",
+      "source_field": "secondary_asset_classify",
+      "target_table": "lh_dc_wealth_constant_dict字典表",
+      "context": "关联lh_dc_wealth_constant_dict字典表，并筛选dict_type='secondary_asset_classify'，获取字典值"
+    },
+    {
+      "source_table": "lh_dc_wealth_asset_direct_details",
+      "source_table_cn": "前十大底层资产（直接投资）表",
+      "source_field": "tertiary_asset_classify",
+      "target_table": "lh_dc_wealth_constant_dict字典表",
+      "context": "关联lh_dc_wealth_constant_dict字典表，并筛选dict_type='tertiary_asset_classify'，获取字典值"
+    },
+    {
+      "source_table": "lh_dc_wealth_asset_direct_details",
+      "source_table_cn": "前十大底层资产（直接投资）表",
+      "source_field": "quaternary_asset_classify",
+      "target_table": "lh_dc_wealth_constant_dict字典表",
+      "context": "关联lh_dc_wealth_constant_dict字典表，并筛选dict_type='quaternary_asset_classify'，获取字典值"
+    },
+    {
+      "source_table": "lh_dc_wealth_asset_details",
+      "source_table_cn": "前十大底层资产（穿透投资）表",
+      "source_field": "product_id",
+      "target_table": "lh_dc_wealth_product的product_id",
+      "context": "关联lh_dc_wealth_product的product_id，获取产品信息"
+    },
+    {
+      "source_table": "lh_dc_wealth_asset_details",
+      "source_table_cn": "前十大底层资产（穿透投资）表",
+      "source_field": "primary_asset_classify",
+      "target_table": "lh_dc_wealth_constant_dict字典表",
+      "context": "关联lh_dc_wealth_constant_dict字典表，并筛选dict_type='primary_asset_classify'，获取字典值"
+    },
+    {
+      "source_table": "lh_dc_wealth_asset_details",
+      "source_table_cn": "前十大底层资产（穿透投资）表",
+      "source_field": "secondary_asset_classify",
+      "target_table": "lh_dc_wealth_constant_dict字典表",
+      "context": "关联lh_dc_wealth_constant_dict字典表，并筛选dict_type='secondary_asset_classify'，获取字典值"
+    },
+    {
+      "source_table": "lh_dc_wealth_asset_details",
+      "source_table_cn": "前十大底层资产（穿透投资）表",
+      "source_field": "tertiary_asset_classify",
+      "target_table": "lh_dc_wealth_constant_dict字典表",
+      "context": "关联lh_dc_wealth_constant_dict字典表，并筛选dict_type='tertiary_asset_classify'，获取字典值"
+    },
+    {
+      "source_table": "lh_dc_wealth_asset_details",
+      "source_table_cn": "前十大底层资产（穿透投资）表",
+      "source_field": "quaternary_asset_classify",
+      "target_table": "lh_dc_wealth_constant_dict字典表",
+      "context": "关联lh_dc_wealth_constant_dict字典表，并筛选dict_type='quaternary_asset_classify'，获取字典值"
+    },
+    {
+      "source_table": "lh_dc_wealth_asset_direct_prop",
+      "source_table_cn": "底层投资组合占比（直接投资）表",
+      "source_field": "product_id",
+      "target_table": "lh_dc_wealth_product的product_id",
+      "context": "关联lh_dc_wealth_product的product_id，获取产品信息"
+    },
+    {
+      "source_table": "lh_dc_wealth_asset_direct_prop",
+      "source_table_cn": "底层投资组合占比（直接投资）表",
+      "source_field": "primary_asset_classify",
+      "target_table": "lh_dc_wealth_constant_dict字典表",
+      "context": "关联lh_dc_wealth_constant_dict字典表，并筛选dict_type='primary_asset_classify'，获取字典值"
+    },
+    {
+      "source_table": "lh_dc_wealth_asset_direct_prop",
+      "source_table_cn": "底层投资组合占比（直接投资）表",
+      "source_field": "secondary_asset_classify",
+      "target_table": "lh_dc_wealth_constant_dict字典表",
+      "context": "关联lh_dc_wealth_constant_dict字典表，并筛选dict_type='secondary_asset_classify'，获取字典值"
+    },
+    {
+      "source_table": "lh_dc_wealth_asset_direct_prop",
+      "source_table_cn": "底层投资组合占比（直接投资）表",
+      "source_field": "tertiary_asset_classify",
+      "target_table": "lh_dc_wealth_constant_dict字典表",
+      "context": "关联lh_dc_wealth_constant_dict字典表，并筛选dict_type='tertiary_asset_classify'，获取字典值"
+    },
+    {
+      "source_table": "lh_dc_wealth_asset_direct_prop",
+      "source_table_cn": "底层投资组合占比（直接投资）表",
+      "source_field": "quaternary_asset_classify",
+      "target_table": "lh_dc_wealth_constant_dict字典表",
+      "context": "关联lh_dc_wealth_constant_dict字典表，并筛选dict_type='quaternary_asset_classify'，获取字典值"
+    },
+    {
+      "source_table": "lh_dc_wealth_asset_penetrating_prop",
+      "source_table_cn": "底层投资组合占比（穿透投资）表",
+      "source_field": "product_id",
+      "target_table": "lh_dc_wealth_product的product_id",
+      "context": "关联lh_dc_wealth_product的product_id，获取产品信息"
+    },
+    {
+      "source_table": "lh_dc_wealth_asset_penetrating_prop",
+      "source_table_cn": "底层投资组合占比（穿透投资）表",
+      "source_field": "primary_asset_classify",
+      "target_table": "lh_dc_wealth_constant_dict字典表",
+      "context": "关联lh_dc_wealth_constant_dict字典表，并筛选dict_type='primary_asset_classify'，获取字典值"
+    },
+    {
+      "source_table": "lh_dc_wealth_asset_penetrating_prop",
+      "source_table_cn": "底层投资组合占比（穿透投资）表",
+      "source_field": "secondary_asset_classify",
+      "target_table": "lh_dc_wealth_constant_dict字典表",
+      "context": "关联lh_dc_wealth_constant_dict字典表，并筛选dict_type='secondary_asset_classify'，获取字典值"
+    },
+    {
+      "source_table": "lh_dc_wealth_asset_penetrating_prop",
+      "source_table_cn": "底层投资组合占比（穿透投资）表",
+      "source_field": "tertiary_asset_classify",
+      "target_table": "lh_dc_wealth_constant_dict字典表",
+      "context": "关联lh_dc_wealth_constant_dict字典表，并筛选dict_type='tertiary_asset_classify'，获取字典值"
+    },
+    {
+      "source_table": "lh_dc_wealth_asset_penetrating_prop",
+      "source_table_cn": "底层投资组合占比（穿透投资）表",
+      "source_field": "quaternary_asset_classify",
+      "target_table": "lh_dc_wealth_constant_dict字典表",
+      "context": "关联lh_dc_wealth_constant_dict字典表，并筛选dict_type='quaternary_asset_classify'，获取字典值"
+    },
+    {
+      "source_table": "lh_dc_wealth_asset_details_non",
+      "source_table_cn": "非标资产投资记录表",
+      "source_field": "product_id",
+      "target_table": "lh_dc_wealth_product的product_id",
+      "context": "关联lh_dc_wealth_product的product_id，获取产品信息"
+    },
+    {
+      "source_table": "lh_dc_wealth_asset_details_non",
+      "source_table_cn": "非标资产投资记录表",
+      "source_field": "change_type",
+      "target_table": "lh_dc_wealth_constant_dict字典表",
+      "context": "关联lh_dc_wealth_constant_dict字典表，并筛选dict_type='change_type'，获取字典值"
+    },
+    {
+      "source_table": "lh_dc_wealth_inv_related_issue",
+      "source_table_cn": "投资关联方发行证券情况表",
+      "source_field": "product_id",
+      "target_table": "lh_dc_wealth_product的product_id",
+      "context": "关联lh_dc_wealth_product的product_id，获取产品信息"
+    },
+    {
+      "source_table": "lh_dc_wealth_inv_related_underwriting",
+      "source_table_cn": "投资关联方承销证券情况表",
+      "source_field": "product_id",
+      "target_table": "lh_dc_wealth_product的product_id",
+      "context": "关联lh_dc_wealth_product的product_id，获取产品信息"
+    },
+    {
+      "source_table": "lh_dc_wealth_inv_related_other",
+      "source_table_cn": "其他重大关联交易表",
+      "source_field": "product_id",
+      "target_table": "lh_dc_wealth_product的product_id",
+      "context": "关联lh_dc_wealth_product的product_id，获取产品信息"
+    },
+    {
+      "source_table": "lh_dc_wealth_leverage_ratio",
+      "source_table_cn": "产品运作杠杆表",
+      "source_field": "product_id",
+      "target_table": "lh_dc_wealth_product的product_id",
+      "context": "关联lh_dc_wealth_product的product_id，获取产品信息"
+    },
+    {
+      "source_table": "lh_dc_wealth_product_balance_2019~2027",
+      "source_table_cn": "母产品测算规模表（2019~2027年分表）",
+      "source_field": "product_code",
+      "target_table": "lh_dc_wealth_product的product_code",
+      "context": "关联lh_dc_wealth_product的product_code，获取产品信息"
+    },
+    {
+      "source_table": "lh_dc_wealth_product_balance_2019~2027",
+      "source_table_cn": "母产品测算规模表（2019~2027年分表）",
+      "source_field": "asset_amount_source",
+      "target_table": "lh_dc_wealth_constant_dict字典表",
+      "context": "关联lh_dc_wealth_constant_dict字典表，并筛选dict_type='asset_amount_source'，获取字典值"
+    },
+    {
+      "source_table": "lh_dc_wealth_product_sub_balance_2019~2027",
+      "source_table_cn": "子产品测算规模表（2019~2027年分表）",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息"
+    },
+    {
+      "source_table": "lh_dc_wealth_product_sub_balance_2019~2027",
+      "source_table_cn": "子产品测算规模表（2019~2027年分表）",
+      "source_field": "org_id",
+      "target_table": "lh_dc_wealth_org",
+      "context": "关联lh_dc_wealth_org（关联字段为该表的id），获取发行机构名称或简称"
+    },
+    {
+      "source_table": "lh_dc_wealth_product_sub_balance_2019~2027",
+      "source_table_cn": "子产品测算规模表（2019~2027年分表）",
+      "source_field": "asset_amount_source",
+      "target_table": "lh_dc_wealth_constant_dict字典表",
+      "context": "关联lh_dc_wealth_constant_dict字典表，并筛选dict_type='asset_amount_source'，获取字典值"
+    },
+    {
+      "source_table": "lh_dc_wealth_payment_history",
+      "source_table_cn": "披露兑付情况表",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息"
+    },
+    {
+      "source_table": "lh_dc_wealth_payment_history",
+      "source_table_cn": "披露兑付情况表",
+      "source_field": "payment_disclosure",
+      "target_table": "lh_dc_wealth_constant_dict字典表",
+      "context": "关联lh_dc_wealth_constant_dict字典表，并筛选dict_type='payment_disclosure'，获取字典值"
+    },
+    {
+      "source_table": "lh_dc_wealth_payment_summary",
+      "source_table_cn": "兑付情况汇总表",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息"
+    },
+    {
+      "source_table": "lh_dc_wealth_payment_summary",
+      "source_table_cn": "兑付情况汇总表",
+      "source_field": "payment_type",
+      "target_table": "lh_dc_wealth_constant_dict字典表",
+      "context": "关联lh_dc_wealth_constant_dict字典表，并筛选dict_type='payment_type'，获取字典值"
+    },
+    {
+      "source_table": "lh_dc_wealth_payment_summary",
+      "source_table_cn": "兑付情况汇总表",
+      "source_field": "payment_remark",
+      "target_table": "lh_dc_wealth_constant_dict字典表",
+      "context": "关联lh_dc_wealth_constant_dict字典表，并筛选dict_type='payment_remark'，获取字典值"
+    },
+    {
+      "source_table": "lh_dc_wealth_initial_net_worth",
+      "source_table_cn": "产品初始净值表",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息"
+    },
+    {
+      "source_table": "lh_dc_wealth_initial_net_worth",
+      "source_table_cn": "产品初始净值表",
+      "source_field": "frequency",
+      "target_table": "lh_dc_wealth_constant_dict字典表",
+      "context": "关联lh_dc_wealth_constant_dict字典表，并筛选dict_type='net_frequency'，获取字典值"
+    },
+    {
+      "source_table": "lh_dc_wealth_initial_net_worth",
+      "source_table_cn": "产品初始净值表",
+      "source_field": "dividend_type",
+      "target_table": "lh_dc_wealth_constant_dict字典表",
+      "context": "关联lh_dc_wealth_constant_dict字典表，并筛选dict_type='dividend_type'，获取字典值"
+    },
+    {
+      "source_table": "lh_dc_wealth_product_net_worth_history_2019~2027",
+      "source_table_cn": "产品历史净值表（2019年~2027年分表）",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息"
+    },
+    {
+      "source_table": "lh_dc_wealth_product_disclosure_style",
+      "source_table_cn": "产品净值披露形式表",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息"
+    },
+    {
+      "source_table": "lh_dc_wealth_product_disclosure_style",
+      "source_table_cn": "产品净值披露形式表",
+      "source_field": "disclosure_style",
+      "target_table": "lh_dc_wealth_constant_dict字典表",
+      "context": "关联lh_dc_wealth_constant_dict字典表，并筛选dict_type='net_disclosure_style'，获取字典值"
+    },
+    {
+      "source_table": "lh_dc_wealth_product_val_method",
+      "source_table_cn": "产品估值方法表",
+      "source_field": "product_id",
+      "target_table": "lh_dc_wealth_product的product_id",
+      "context": "关联lh_dc_wealth_product的product_id，获取产品信息"
+    },
+    {
+      "source_table": "lh_dc_wealth_product_val_method",
+      "source_table_cn": "产品估值方法表",
+      "source_field": "primary_asset_classify",
+      "target_table": "lh_dc_wealth_constant_dict字典表",
+      "context": "关联lh_dc_wealth_constant_dict字典表，并筛选dict_type='primary_asset_classify_val'，获取字典值"
+    },
+    {
+      "source_table": "lh_dc_wealth_product_val_method",
+      "source_table_cn": "产品估值方法表",
+      "source_field": "secondary_asset_classify",
+      "target_table": "lh_dc_wealth_constant_dict字典表",
+      "context": "关联lh_dc_wealth_constant_dict字典表，并筛选dict_type='secondary_asset_classify_val'，获取字典值"
+    },
+    {
+      "source_table": "lh_dc_wealth_product_val_method",
+      "source_table_cn": "产品估值方法表",
+      "source_field": "valuation_method",
+      "target_table": "lh_dc_wealth_constant_dict字典表",
+      "context": "关联lh_dc_wealth_constant_dict字典表，并筛选dict_type='valuation_method'，获取字典值"
+    },
+    {
+      "source_table": "lh_dc_wealth_calculating_factors",
+      "source_table_cn": "结构性理财产品测算要素表",
+      "source_field": "product_id",
+      "target_table": "lh_dc_wealth_product的product_id",
+      "context": "关联lh_dc_wealth_product的product_id，获取产品信息"
+    },
+    {
+      "source_table": "lh_dc_wealth_product_name",
+      "source_table_cn": "理财产品名称汇总表",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息"
+    },
+    {
+      "source_table": "lh_dc_wealth_product_name",
+      "source_table_cn": "理财产品名称汇总表",
+      "source_field": "org_id",
+      "target_table": "lh_dc_wealth_org",
+      "context": "关联lh_dc_wealth_org（关联字段为该表的id），获取发行机构名称或简称"
+    },
+    {
+      "source_table": "lh_dc_wealth_product_name",
+      "source_table_cn": "理财产品名称汇总表",
+      "source_field": "product_all_name_source",
+      "target_table": "lh_dc_wealth_constant_dict字典表",
+      "context": "关联lh_dc_wealth_constant_dict字典表，并筛选dict_type='additional_name_source'，获取字典值"
+    },
+    {
+      "source_table": "lh_dc_wealth_chinawealth_product",
+      "source_table_cn": "理财网产品基本信息表",
+      "source_field": "product_code",
+      "target_table": "lh_dc_wealth_product的product_code",
+      "context": "关联lh_dc_wealth_product的product_code，获取产品信息"
+    },
+    {
+      "source_table": "lh_dc_chinawealth_product_data",
+      "source_table_cn": "理财网产品状态信息表",
+      "source_field": "product_code",
+      "target_table": "lh_dc_wealth_product的product_code",
+      "context": "关联lh_dc_wealth_product的product_code，获取产品信息"
+    },
+    {
+      "source_table": "lh_dc_wealth_product_net_worth_chinawealth",
+      "source_table_cn": "理财网产品净值表",
+      "source_field": "product_code",
+      "target_table": "lh_dc_wealth_product的product_code",
+      "context": "关联lh_dc_wealth_product的product_code，获取产品信息"
+    },
+    {
+      "source_table": "lh_dc_wealth_chinawealth_code_change_history",
+      "source_table_cn": "理财网产品登记编码变更记录表",
+      "source_field": "product_code_new",
+      "target_table": "lh_dc_wealth_product的product_code",
+      "context": "关联lh_dc_wealth_product的product_code，获取产品信息"
+    },
+    {
+      "source_table": "lh_dc_wealth_exchange_rate",
+      "source_table_cn": "汇率信息表",
+      "source_field": "ex_type",
+      "target_table": "lh_dc_wealth_product表的raising_currency",
+      "context": "关联lh_dc_wealth_product表的raising_currency"
+    },
+    {
+      "source_table": "lh_dc_wealth_product_org_relation",
+      "source_table_cn": "理财产品与机构关系表",
+      "source_field": "product_id",
+      "target_table": "lh_dc_wealth_product的product_id",
+      "context": "关联lh_dc_wealth_product的product_id，获取产品信息"
+    },
+    {
+      "source_table": "lh_dc_wealth_product_org_relation",
+      "source_table_cn": "理财产品与机构关系表",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息"
+    },
+    {
+      "source_table": "lh_dc_wealth_product_org_relation",
+      "source_table_cn": "理财产品与机构关系表",
+      "source_field": "org_role",
+      "target_table": "lh_dc_wealth_constant_dict字典表",
+      "context": "关联lh_dc_wealth_constant_dict字典表，并筛选dict_type='org_role'，获取字典值"
+    },
+    {
+      "source_table": "lh_dc_wealth_product_org_relation",
+      "source_table_cn": "理财产品与机构关系表",
+      "source_field": "org_id",
+      "target_table": "lh_dc_wealth_org",
+      "context": "关联lh_dc_wealth_org（关联字段为该表的id），获取发行机构名称或简称"
+    },
+    {
+      "source_table": "lh_dc_wealth_capital_guard",
+      "source_table_cn": "理财产品资金站岗信息表",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息"
+    },
+    {
+      "source_table": "lh_dc_wealth_capital_guard",
+      "source_table_cn": "理财产品资金站岗信息表",
+      "source_field": "principal_arrival_date",
+      "target_table": "lh_dc_wealth_constant_dict字典表",
+      "context": "关联lh_dc_wealth_constant_dict字典表，并筛选dict_type='arrival_date'，获取字典值"
+    },
+    {
+      "source_table": "lh_dc_wealth_capital_guard",
+      "source_table_cn": "理财产品资金站岗信息表",
+      "source_field": "income_arrival_date",
+      "target_table": "lh_dc_wealth_constant_dict字典表",
+      "context": "关联lh_dc_wealth_constant_dict字典表，并筛选dict_type='arrival_date'，获取字典值"
+    },
+    {
+      "source_table": "lh_dc_wealth_capital_guard",
+      "source_table_cn": "理财产品资金站岗信息表",
+      "source_field": "subscribe_confirmation_date",
+      "target_table": "lh_dc_wealth_constant_dict字典表",
+      "context": "关联lh_dc_wealth_constant_dict字典表，并筛选dict_type='arrival_date'，获取字典值"
+    },
+    {
+      "source_table": "lh_dc_wealth_capital_guard",
+      "source_table_cn": "理财产品资金站岗信息表",
+      "source_field": "redemption_confirmation_date",
+      "target_table": "lh_dc_wealth_constant_dict字典表",
+      "context": "关联lh_dc_wealth_constant_dict字典表，并筛选dict_type='arrival_date'，获取字典值"
+    },
+    {
+      "source_table": "lh_dc_wealth_product_extension",
+      "source_table_cn": "产品延期情况表",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息"
+    },
+    {
+      "source_table": "lh_dc_wealth_product_amount_total",
+      "source_table_cn": "母产品维度存续期情况表",
+      "source_field": "product_id",
+      "target_table": "lh_dc_wealth_product的product_id",
+      "context": "关联lh_dc_wealth_product的product_id，获取产品信息"
+    },
+    {
+      "source_table": "lh_dc_wealth_product_amount",
+      "source_table_cn": "子产品维度存续期情况表",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息"
+    },
+    {
+      "source_table": "lh_dc_wealth_inv_manager_basic_info",
+      "source_table_cn": "投资经理基本信息表",
+      "source_field": "bank_id",
+      "target_table": "lh_dc_wealth_org",
+      "context": "关联lh_dc_wealth_org（关联字段为该表的id），获取发行机构名称或简称"
+    },
+    {
+      "source_table": "lh_dc_wealth_inv_manager_basic_info",
+      "source_table_cn": "投资经理基本信息表",
+      "source_field": "good_type",
+      "target_table": "lh_dc_wealth_constant_dict字典表",
+      "context": "关联lh_dc_wealth_constant_dict字典表，并筛选dict_type='good_type'，获取字典值"
+    },
+    {
+      "source_table": "lh_dc_wealth_inv_manager_basic_info",
+      "source_table_cn": "投资经理基本信息表",
+      "source_field": "good_area",
+      "target_table": "lh_dc_wealth_constant_dict字典表",
+      "context": "关联lh_dc_wealth_constant_dict字典表，并筛选dict_type='good_area'，获取字典值"
+    },
+    {
+      "source_table": "lh_dc_wealth_inv_manager_basic_info",
+      "source_table_cn": "投资经理基本信息表",
+      "source_field": "good_industry",
+      "target_table": "lh_dc_wealth_constant_dict字典表",
+      "context": "关联lh_dc_wealth_constant_dict字典表，并筛选dict_type='good_industry'，获取字典值"
+    },
+    {
+      "source_table": "lh_dc_wealth_inv_manager_basic_info",
+      "source_table_cn": "投资经理基本信息表",
+      "source_field": "investment_style",
+      "target_table": "lh_dc_wealth_constant_dict字典表",
+      "context": "关联lh_dc_wealth_constant_dict字典表，并筛选dict_type='investment_style'，获取字典值"
+    },
+    {
+      "source_table": "lh_dc_wealth_inv_manager_basic_info",
+      "source_table_cn": "投资经理基本信息表",
+      "source_field": "good_variety",
+      "target_table": "lh_dc_wealth_constant_dict字典表",
+      "context": "关联lh_dc_wealth_constant_dict字典表，并筛选dict_type='good_variety'，获取字典值"
+    },
+    {
+      "source_table": "lh_dc_wealth_product_manager_relation",
+      "source_table_cn": "理财产品与投资经理关联关系表",
+      "source_field": "product_id",
+      "target_table": "lh_dc_wealth_product的product_id",
+      "context": "关联lh_dc_wealth_product的product_id，获取产品信息"
+    },
+    {
+      "source_table": "lh_dc_wealth_product_manager_relation",
+      "source_table_cn": "理财产品与投资经理关联关系表",
+      "source_field": "manager_id",
+      "target_table": "lh_dc_wealth_inv_manager_basic_info的manager_id",
+      "context": "关联lh_dc_wealth_inv_manager_basic_info的manager_id，获取投资经理基本信息"
+    },
+    {
+      "source_table": "lh_dc_wealth_product_strategy",
+      "source_table_cn": "母产品投资策略表",
+      "source_field": "product_id",
+      "target_table": "lh_dc_wealth_product的product_id",
+      "context": "关联lh_dc_wealth_product的product_id，获取产品信息"
+    },
+    {
+      "source_table": "lh_dc_wealth_product_strategy_description",
+      "source_table_cn": "母产品投资策略描述表",
+      "source_field": "product_id",
+      "target_table": "lh_dc_wealth_product的product_id",
+      "context": "关联lh_dc_wealth_product的product_id，获取产品信息"
+    },
+    {
+      "source_table": "lh_dc_wealth_org",
+      "source_table_cn": "机构基本信息表",
+      "source_field": "bank_classification",
+      "target_table": "lh_dc_wealth_constant_dict字典表",
+      "context": "关联lh_dc_wealth_constant_dict字典表，并筛选dict_type='bank_classification'，获取字典值"
+    },
+    {
+      "source_table": "lh_dc_wealth_org_balance_sheet",
+      "source_table_cn": "机构资产负债表",
+      "source_field": "org_id",
+      "target_table": "lh_dc_wealth_org",
+      "context": "关联lh_dc_wealth_org（关联字段为该表的id），获取发行机构名称或简称"
+    },
+    {
+      "source_table": "lh_dc_wealth_org_income_statement",
+      "source_table_cn": "机构利润表",
+      "source_field": "org_id",
+      "target_table": "lh_dc_wealth_org",
+      "context": "关联lh_dc_wealth_org（关联字段为该表的id），获取发行机构名称或简称"
+    },
+    {
+      "source_table": "lh_dc_wealth_org_cash_flow_statement",
+      "source_table_cn": "机构现金流量表",
+      "source_field": "org_id",
+      "target_table": "lh_dc_wealth_org",
+      "context": "关联lh_dc_wealth_org（关联字段为该表的id），获取发行机构名称或简称"
+    },
+    {
+      "source_table": "lh_dc_wealth_org_finance_indicators",
+      "source_table_cn": "机构财务指标表",
+      "source_field": "org_id",
+      "target_table": "lh_dc_wealth_org",
+      "context": "关联lh_dc_wealth_org（关联字段为该表的id），获取发行机构名称或简称"
+    },
+    {
+      "source_table": "lh_dc_wealth_org_custody_indicators",
+      "source_table_cn": "机构理财业务指标表",
+      "source_field": "org_id",
+      "target_table": "lh_dc_wealth_org",
+      "context": "关联lh_dc_wealth_org（关联字段为该表的id），获取发行机构名称或简称"
+    },
+    {
+      "source_table": "lh_dc_wealth_org_financial_issue",
+      "source_table_cn": "机构理财发行情况表",
+      "source_field": "org_id",
+      "target_table": "lh_dc_wealth_org",
+      "context": "关联lh_dc_wealth_org（关联字段为该表的id），获取发行机构名称或简称"
+    },
+    {
+      "source_table": "lh_dc_wealth_org_financial_existence",
+      "source_table_cn": "机构理财存续情况表",
+      "source_field": "org_id",
+      "target_table": "lh_dc_wealth_org",
+      "context": "关联lh_dc_wealth_org（关联字段为该表的id），获取发行机构名称或简称"
+    },
+    {
+      "source_table": "lh_dc_wealth_org_financial_expire",
+      "source_table_cn": "机构理财到期情况表",
+      "source_field": "org_id",
+      "target_table": "lh_dc_wealth_org",
+      "context": "关联lh_dc_wealth_org（关联字段为该表的id），获取发行机构名称或简称"
+    },
+    {
+      "source_table": "lh_dc_wealth_org_financial_invest_asset_direct",
+      "source_table_cn": "机构理财投资情况(直接投资)表",
+      "source_field": "org_id",
+      "target_table": "lh_dc_wealth_org",
+      "context": "关联lh_dc_wealth_org（关联字段为该表的id），获取发行机构名称或简称"
+    },
+    {
+      "source_table": "lh_dc_wealth_org_financial_invest_asset",
+      "source_table_cn": "机构理财投资情况(穿透底层)表",
+      "source_field": "org_id",
+      "target_table": "lh_dc_wealth_org",
+      "context": "关联lh_dc_wealth_org（关联字段为该表的id），获取发行机构名称或简称"
+    },
+    {
+      "source_table": "lh_dc_wealth_underlying_attachment",
+      "source_table_cn": "理财产品相关附件表",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息"
+    },
+    {
+      "source_table": "lh_dc_wealth_underlying_attachment",
+      "source_table_cn": "理财产品相关附件表",
+      "source_field": "attachment_type",
+      "target_table": "lh_dc_wealth_constant_dict字典表",
+      "context": "关联lh_dc_wealth_constant_dict字典表，并筛选dict_type='attachment_type'，获取字典值"
+    },
+    {
+      "source_table": "lh_dc_wealth_product_text_content",
+      "source_table_cn": "母产品相关说明文字内容表",
+      "source_field": "id",
+      "target_table": "lh_dc_wealth_product的product_id",
+      "context": "关联lh_dc_wealth_product的product_id，获取产品信息"
+    },
+    {
+      "source_table": "lh_dc_wealth_product_text_content",
+      "source_table_cn": "母产品相关说明文字内容表",
+      "source_field": "data_type",
+      "target_table": "lh_dc_wealth_constant_dict字典表",
+      "context": "关联lh_dc_wealth_constant_dict字典表，并筛选dict_type='data_type'，获取字典值"
+    },
+    {
+      "source_table": "lh_dc_wealth_sub_text_content",
+      "source_table_cn": "子产品相关说明文字内容表",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息"
+    },
+    {
+      "source_table": "lh_dc_wealth_sub_text_content",
+      "source_table_cn": "子产品相关说明文字内容表",
+      "source_field": "data_type",
+      "target_table": "lh_dc_wealth_constant_dict字典表",
+      "context": "关联lh_dc_wealth_constant_dict字典表，并筛选dict_type='data_type'，获取字典值"
+    },
+    {
+      "source_table": "lh_dc_wealth_innovation_case",
+      "source_table_cn": "创新案例数据表",
+      "source_field": "innovation_code",
+      "target_table": "lh_dc_wealth_product的product_code",
+      "context": "关联lh_dc_wealth_product的product_code，获取产品信息"
+    },
+    {
+      "source_table": "lh_dc_wealth_tag_product_code",
+      "source_table_cn": "母产品维度标签表",
+      "source_field": "product_code",
+      "target_table": "lh_dc_wealth_product的product_code",
+      "context": "关联lh_dc_wealth_product的product_code，获取产品信息"
+    },
+    {
+      "source_table": "lh_dc_wealth_tag_product_code",
+      "source_table_cn": "母产品维度标签表",
+      "source_field": "org_id",
+      "target_table": "lh_dc_wealth_org",
+      "context": "关联lh_dc_wealth_org（关联字段为该表的id），获取发行机构名称或简称"
+    },
+    {
+      "source_table": "lh_dc_wealth_tag_sale_code",
+      "source_table_cn": "子产品维度标签表",
+      "source_field": "sale_code",
+      "target_table": "lh_dc_wealth_sub_product的product_code",
+      "context": "关联lh_dc_wealth_sub_product的product_code+sale_code，获取子产品信息"
+    },
+    {
+      "source_table": "lh_dc_wealth_tag_sale_code",
+      "source_table_cn": "子产品维度标签表",
+      "source_field": "product_code",
+      "target_table": "lh_dc_wealth_product的product_code",
+      "context": "关联lh_dc_wealth_product的product_code，获取产品信息"
+    },
+    {
+      "source_table": "lh_dc_wealth_tag_sale_code",
+      "source_table_cn": "子产品维度标签表",
+      "source_field": "org_id",
+      "target_table": "lh_dc_wealth_org",
+      "context": "关联lh_dc_wealth_org（关联字段为该表的id），获取发行机构名称或简称"
+    },
+    {
+      "source_table": "lh_dc_wealth_zp_index",
+      "source_table_cn": "智评指数基本信息表",
+      "source_field": "id",
+      "target_table": "lh_dc_wealth_zp_index_detail的zp_index_id",
+      "context": "关联lh_dc_wealth_zp_index_detail的zp_index_id，获取智评指数的历史数据"
+    },
+    {
+      "source_table": "lh_dc_wealth_zp_index",
+      "source_table_cn": "智评指数基本信息表",
+      "source_field": "index_name",
+      "target_table": "lh_dc_wealth_constant_dict字典表",
+      "context": "关联lh_dc_wealth_constant_dict字典表，并筛选dict_type='zp_index'，获取字典值"
+    },
+    {
+      "source_table": "lh_dc_wealth_zp_index_detail",
+      "source_table_cn": "智评指数历史数据表",
+      "source_field": "zp_index_id",
+      "target_table": "lh_dc_wealth_zp_index的zp_index_id",
+      "context": "关联lh_dc_wealth_zp_index的zp_index_id，获取智评指数的基本信息"
+    },
+    {
+      "source_table": "lh_dc_wealth_simple_return_ranking_2023-2027",
+      "source_table_cn": "理财产品年化单利收益率排名表_年份分表",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息。排名表为母产品维度数据，因此虽然有sub_id字段，但仅包含部分子产品基本信息表的sub_id。"
+    },
+    {
+      "source_table": "lh_dc_wealth_simple_return_ranking_2023-2027",
+      "source_table_cn": "理财产品年化单利收益率排名表_年份分表",
+      "source_field": "product_code",
+      "target_table": "lh_dc_wealth_product的product_code",
+      "context": "关联lh_dc_wealth_product的product_code，获取产品信息"
+    },
+    {
+      "source_table": "lh_dc_wealth_simple_return_ranking_2023-2027",
+      "source_table_cn": "理财产品年化单利收益率排名表_年份分表",
+      "source_field": "product_type",
+      "target_table": "lh_dc_wealth_constant_dict字典表",
+      "context": "关联lh_dc_wealth_constant_dict字典表，并筛选dict_type='lh_secondary_classification_code1'，获取字典值"
+    },
+    {
+      "source_table": "lh_dc_wealth_simple_return_ranking_2023-2027",
+      "source_table_cn": "理财产品年化单利收益率排名表_年份分表",
+      "source_field": "product_and_period_type",
+      "target_table": "lh_dc_wealth_constant_dict字典表",
+      "context": "关联lh_dc_wealth_constant_dict字典表，并筛选dict_type='product_type'，获取字典值"
+    },
+    {
+      "source_table": "lh_dc_wealth_compound_return_ranking_2023-2027",
+      "source_table_cn": "理财产品年化复利收益率排名表_年份分表",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息。排名表为母产品维度数据，因此虽然有sub_id字段，但仅包含部分子产品基本信息表的sub_id。"
+    },
+    {
+      "source_table": "lh_dc_wealth_compound_return_ranking_2023-2027",
+      "source_table_cn": "理财产品年化复利收益率排名表_年份分表",
+      "source_field": "product_code",
+      "target_table": "lh_dc_wealth_product的product_code",
+      "context": "关联lh_dc_wealth_product的product_code，获取产品信息"
+    },
+    {
+      "source_table": "lh_dc_wealth_compound_return_ranking_2023-2027",
+      "source_table_cn": "理财产品年化复利收益率排名表_年份分表",
+      "source_field": "product_type",
+      "target_table": "lh_dc_wealth_constant_dict字典表",
+      "context": "关联lh_dc_wealth_constant_dict字典表，并筛选dict_type='lh_secondary_classification_code1'，获取字典值"
+    },
+    {
+      "source_table": "lh_dc_wealth_compound_return_ranking_2023-2027",
+      "source_table_cn": "理财产品年化复利收益率排名表_年份分表",
+      "source_field": "product_and_period_type",
+      "target_table": "lh_dc_wealth_constant_dict字典表",
+      "context": "关联lh_dc_wealth_constant_dict字典表，并筛选dict_type='product_type'，获取字典值"
+    },
+    {
+      "source_table": "lh_dc_wealth_max_drawdown_ranking_2023-2027",
+      "source_table_cn": "理财产品最大回撤排名表_年份分表",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息。排名表为母产品维度数据，因此虽然有sub_id字段，但仅包含部分子产品基本信息表的sub_id。"
+    },
+    {
+      "source_table": "lh_dc_wealth_max_drawdown_ranking_2023-2027",
+      "source_table_cn": "理财产品最大回撤排名表_年份分表",
+      "source_field": "product_code",
+      "target_table": "lh_dc_wealth_product的product_code",
+      "context": "关联lh_dc_wealth_product的product_code，获取产品信息"
+    },
+    {
+      "source_table": "lh_dc_wealth_max_drawdown_ranking_2023-2027",
+      "source_table_cn": "理财产品最大回撤排名表_年份分表",
+      "source_field": "product_type",
+      "target_table": "lh_dc_wealth_constant_dict字典表",
+      "context": "关联lh_dc_wealth_constant_dict字典表，并筛选dict_type='lh_secondary_classification_code1'，获取字典值"
+    },
+    {
+      "source_table": "lh_dc_wealth_max_drawdown_ranking_2023-2027",
+      "source_table_cn": "理财产品最大回撤排名表_年份分表",
+      "source_field": "product_and_period_type",
+      "target_table": "lh_dc_wealth_constant_dict字典表",
+      "context": "关联lh_dc_wealth_constant_dict字典表，并筛选dict_type='product_type'，获取字典值"
+    },
+    {
+      "source_table": "lh_dc_wealth_volatility_ranking_2023-2027",
+      "source_table_cn": "理财产品波动率排名表_年份分表",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息。排名表为母产品维度数据，因此虽然有sub_id字段，但仅包含部分子产品基本信息表的sub_id。"
+    },
+    {
+      "source_table": "lh_dc_wealth_volatility_ranking_2023-2027",
+      "source_table_cn": "理财产品波动率排名表_年份分表",
+      "source_field": "product_code",
+      "target_table": "lh_dc_wealth_product的product_code",
+      "context": "关联lh_dc_wealth_product的product_code，获取产品信息"
+    },
+    {
+      "source_table": "lh_dc_wealth_volatility_ranking_2023-2027",
+      "source_table_cn": "理财产品波动率排名表_年份分表",
+      "source_field": "product_type",
+      "target_table": "lh_dc_wealth_constant_dict字典表",
+      "context": "关联lh_dc_wealth_constant_dict字典表，并筛选dict_type='lh_secondary_classification_code1'，获取字典值"
+    },
+    {
+      "source_table": "lh_dc_wealth_volatility_ranking_2023-2027",
+      "source_table_cn": "理财产品波动率排名表_年份分表",
+      "source_field": "product_and_period_type",
+      "target_table": "lh_dc_wealth_constant_dict字典表",
+      "context": "关联lh_dc_wealth_constant_dict字典表，并筛选dict_type='product_type'，获取字典值"
+    },
+    {
+      "source_table": "lh_dc_wealth_downward_volatility_ranking_2023-2027",
+      "source_table_cn": "理财产品下行波动率排名表_年份分表",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息。排名表为母产品维度数据，因此虽然有sub_id字段，但仅包含部分子产品基本信息表的sub_id。"
+    },
+    {
+      "source_table": "lh_dc_wealth_downward_volatility_ranking_2023-2027",
+      "source_table_cn": "理财产品下行波动率排名表_年份分表",
+      "source_field": "product_code",
+      "target_table": "lh_dc_wealth_product的product_code",
+      "context": "关联lh_dc_wealth_product的product_code，获取产品信息"
+    },
+    {
+      "source_table": "lh_dc_wealth_downward_volatility_ranking_2023-2027",
+      "source_table_cn": "理财产品下行波动率排名表_年份分表",
+      "source_field": "product_type",
+      "target_table": "lh_dc_wealth_constant_dict字典表",
+      "context": "关联lh_dc_wealth_constant_dict字典表，并筛选dict_type='lh_secondary_classification_code1'，获取字典值"
+    },
+    {
+      "source_table": "lh_dc_wealth_downward_volatility_ranking_2023-2027",
+      "source_table_cn": "理财产品下行波动率排名表_年份分表",
+      "source_field": "product_and_period_type",
+      "target_table": "lh_dc_wealth_constant_dict字典表",
+      "context": "关联lh_dc_wealth_constant_dict字典表，并筛选dict_type='product_type'，获取字典值"
+    },
+    {
+      "source_table": "lh_dc_wealth_sharpe_ranking_2023-2027",
+      "source_table_cn": "理财产品夏普比率排名表_年份分表",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息。排名表为母产品维度数据，因此虽然有sub_id字段，但仅包含部分子产品基本信息表的sub_id。"
+    },
+    {
+      "source_table": "lh_dc_wealth_sharpe_ranking_2023-2027",
+      "source_table_cn": "理财产品夏普比率排名表_年份分表",
+      "source_field": "product_code",
+      "target_table": "lh_dc_wealth_product的product_code",
+      "context": "关联lh_dc_wealth_product的product_code，获取产品信息"
+    },
+    {
+      "source_table": "lh_dc_wealth_sharpe_ranking_2023-2027",
+      "source_table_cn": "理财产品夏普比率排名表_年份分表",
+      "source_field": "product_type",
+      "target_table": "lh_dc_wealth_constant_dict字典表",
+      "context": "关联lh_dc_wealth_constant_dict字典表，并筛选dict_type='lh_secondary_classification_code1'，获取字典值"
+    },
+    {
+      "source_table": "lh_dc_wealth_sharpe_ranking_2023-2027",
+      "source_table_cn": "理财产品夏普比率排名表_年份分表",
+      "source_field": "product_and_period_type",
+      "target_table": "lh_dc_wealth_constant_dict字典表",
+      "context": "关联lh_dc_wealth_constant_dict字典表，并筛选dict_type='product_type'，获取字典值"
+    },
+    {
+      "source_table": "lh_dc_wealth_calmar_ranking_2023-2027",
+      "source_table_cn": "理财产品卡玛比率排名表_年份分表",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息。排名表为母产品维度数据，因此虽然有sub_id字段，但仅包含部分子产品基本信息表的sub_id。"
+    },
+    {
+      "source_table": "lh_dc_wealth_calmar_ranking_2023-2027",
+      "source_table_cn": "理财产品卡玛比率排名表_年份分表",
+      "source_field": "product_code",
+      "target_table": "lh_dc_wealth_product的product_code",
+      "context": "关联lh_dc_wealth_product的product_code，获取产品信息"
+    },
+    {
+      "source_table": "lh_dc_wealth_calmar_ranking_2023-2027",
+      "source_table_cn": "理财产品卡玛比率排名表_年份分表",
+      "source_field": "product_type",
+      "target_table": "lh_dc_wealth_constant_dict字典表",
+      "context": "关联lh_dc_wealth_constant_dict字典表，并筛选dict_type='lh_secondary_classification_code1'，获取字典值"
+    },
+    {
+      "source_table": "lh_dc_wealth_calmar_ranking_2023-2027",
+      "source_table_cn": "理财产品卡玛比率排名表_年份分表",
+      "source_field": "product_and_period_type",
+      "target_table": "lh_dc_wealth_constant_dict字典表",
+      "context": "关联lh_dc_wealth_constant_dict字典表，并筛选dict_type='product_type'，获取字典值"
+    },
+    {
+      "source_table": "lh_dc_wealth_sortino_ranking_2023-2027",
+      "source_table_cn": "理财产品索提诺比率排名表_年份分表",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息。排名表为母产品维度数据，因此虽然有sub_id字段，但仅包含部分子产品基本信息表的sub_id。"
+    },
+    {
+      "source_table": "lh_dc_wealth_sortino_ranking_2023-2027",
+      "source_table_cn": "理财产品索提诺比率排名表_年份分表",
+      "source_field": "product_code",
+      "target_table": "lh_dc_wealth_product的product_code",
+      "context": "关联lh_dc_wealth_product的product_code，获取产品信息"
+    },
+    {
+      "source_table": "lh_dc_wealth_sortino_ranking_2023-2027",
+      "source_table_cn": "理财产品索提诺比率排名表_年份分表",
+      "source_field": "product_type",
+      "target_table": "lh_dc_wealth_constant_dict字典表",
+      "context": "关联lh_dc_wealth_constant_dict字典表，并筛选dict_type='lh_secondary_classification_code1'，获取字典值"
+    },
+    {
+      "source_table": "lh_dc_wealth_sortino_ranking_2023-2027",
+      "source_table_cn": "理财产品索提诺比率排名表_年份分表",
+      "source_field": "product_and_period_type",
+      "target_table": "lh_dc_wealth_constant_dict字典表",
+      "context": "关联lh_dc_wealth_constant_dict字典表，并筛选dict_type='product_type'，获取字典值"
+    },
+    {
+      "source_table": "lh_dc_wealth_information_ratio_ranking_2023-2027",
+      "source_table_cn": "理财产品信息比率排名表_年份分表",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息。排名表为母产品维度数据，因此虽然有sub_id字段，但仅包含部分子产品基本信息表的sub_id。"
+    },
+    {
+      "source_table": "lh_dc_wealth_information_ratio_ranking_2023-2027",
+      "source_table_cn": "理财产品信息比率排名表_年份分表",
+      "source_field": "product_code",
+      "target_table": "lh_dc_wealth_product的product_code",
+      "context": "关联lh_dc_wealth_product的product_code，获取产品信息"
+    },
+    {
+      "source_table": "lh_dc_wealth_information_ratio_ranking_2023-2027",
+      "source_table_cn": "理财产品信息比率排名表_年份分表",
+      "source_field": "product_type",
+      "target_table": "lh_dc_wealth_constant_dict字典表",
+      "context": "关联lh_dc_wealth_constant_dict字典表，并筛选dict_type='lh_secondary_classification_code1'，获取字典值"
+    },
+    {
+      "source_table": "lh_dc_wealth_information_ratio_ranking_2023-2027",
+      "source_table_cn": "理财产品信息比率排名表_年份分表",
+      "source_field": "product_and_period_type",
+      "target_table": "lh_dc_wealth_constant_dict字典表",
+      "context": "关联lh_dc_wealth_constant_dict字典表，并筛选dict_type='product_type'，获取字典值"
+    },
+    {
+      "source_table": "lh_dc_wealth_open_period_index_ranking_2023-2027",
+      "source_table_cn": "理财产品开放周期指标排名表_年份分表",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息。排名表为母产品维度数据，因此虽然有sub_id字段，但仅包含部分子产品基本信息表的sub_id。"
+    },
+    {
+      "source_table": "lh_dc_wealth_open_period_index_ranking_2023-2027",
+      "source_table_cn": "理财产品开放周期指标排名表_年份分表",
+      "source_field": "product_code",
+      "target_table": "lh_dc_wealth_product的product_code",
+      "context": "关联lh_dc_wealth_product的product_code，获取产品信息"
+    },
+    {
+      "source_table": "lh_dc_wealth_open_period_index_ranking_2023-2027",
+      "source_table_cn": "理财产品开放周期指标排名表_年份分表",
+      "source_field": "product_type",
+      "target_table": "lh_dc_wealth_constant_dict字典表",
+      "context": "关联lh_dc_wealth_constant_dict字典表，并筛选dict_type='lh_secondary_classification_code1'，获取字典值"
+    },
+    {
+      "source_table": "lh_dc_wealth_open_period_index_ranking_2023-2027",
+      "source_table_cn": "理财产品开放周期指标排名表_年份分表",
+      "source_field": "product_and_period_type",
+      "target_table": "lh_dc_wealth_constant_dict字典表",
+      "context": "关联lh_dc_wealth_constant_dict字典表，并筛选dict_type='product_type'，获取字典值"
+    },
+    {
+      "source_table": "lh_dc_wealth_qualitative_evaluation_data",
+      "source_table_cn": "联合智评理财产品评价定性指标表",
+      "source_field": "product_code",
+      "target_table": "lh_dc_wealth_product的product_code",
+      "context": "关联lh_dc_wealth_product的product_code，获取产品信息"
+    },
+    {
+      "source_table": "lh_dc_wealth_return_evaluation_data",
+      "source_table_cn": "联合智评理财产品收益评价定量指标表",
+      "source_field": "product_code",
+      "target_table": "lh_dc_wealth_product的product_code",
+      "context": "关联lh_dc_wealth_product的product_code，获取产品信息"
+    },
+    {
+      "source_table": "lh_dc_wealth_return_evaluation_score1",
+      "source_table_cn": "联合智评理财产品收益评价一级指标评分表",
+      "source_field": "product_code",
+      "target_table": "lh_dc_wealth_product的product_code",
+      "context": "关联lh_dc_wealth_product的product_code，获取产品信息"
+    },
+    {
+      "source_table": "lh_dc_wealth_return_evaluation_score2",
+      "source_table_cn": "联合智评理财产品收益评价二级指标评分表",
+      "source_field": "product_code",
+      "target_table": "lh_dc_wealth_product的product_code",
+      "context": "关联lh_dc_wealth_product的product_code，获取产品信息"
+    },
+    {
+      "source_table": "lh_dc_wealth_return_evaluation_score3",
+      "source_table_cn": "联合智评理财产品收益评价三级指标评分表",
+      "source_field": "product_code",
+      "target_table": "lh_dc_wealth_product的product_code",
+      "context": "关联lh_dc_wealth_product的product_code，获取产品信息"
+    },
+    {
+      "source_table": "lh_dc_wealth_risk_evaluation_data",
+      "source_table_cn": "联合智评理财产品风险评价定量指标表",
+      "source_field": "product_code",
+      "target_table": "lh_dc_wealth_product的product_code",
+      "context": "关联lh_dc_wealth_product的product_code，获取产品信息"
+    },
+    {
+      "source_table": "lh_dc_wealth_risk_evaluation_score1",
+      "source_table_cn": "联合智评理财产品风险评价一级指标评分表",
+      "source_field": "product_code",
+      "target_table": "lh_dc_wealth_product的product_code",
+      "context": "关联lh_dc_wealth_product的product_code，获取产品信息"
+    },
+    {
+      "source_table": "lh_dc_wealth_risk_evaluation_score2",
+      "source_table_cn": "联合智评理财产品风险评价二级指标评分表",
+      "source_field": "product_code",
+      "target_table": "lh_dc_wealth_product的product_code",
+      "context": "关联lh_dc_wealth_product的product_code，获取产品信息"
+    },
+    {
+      "source_table": "lh_dc_wealth_risk_evaluation_score3",
+      "source_table_cn": "联合智评理财产品风险评价三级指标评分表",
+      "source_field": "product_code",
+      "target_table": "lh_dc_wealth_product的product_code",
+      "context": "关联lh_dc_wealth_product的product_code，获取产品信息"
+    },
+    {
+      "source_table": "lh_dc_wealth_comprehesive_evaluation_data",
+      "source_table_cn": "联合智评理财产品综合评价定量指标表",
+      "source_field": "product_code",
+      "target_table": "lh_dc_wealth_product的product_code",
+      "context": "关联lh_dc_wealth_product的product_code，获取产品信息"
+    },
+    {
+      "source_table": "lh_dc_wealth_comprehesive_evaluation_score1",
+      "source_table_cn": "联合智评理财产品综合评价一级指标评分表",
+      "source_field": "product_code",
+      "target_table": "lh_dc_wealth_product的product_code",
+      "context": "关联lh_dc_wealth_product的product_code，获取产品信息"
+    },
+    {
+      "source_table": "lh_dc_wealth_comprehesive_evaluation_score2",
+      "source_table_cn": "联合智评理财产品综合评价二级指标评分表",
+      "source_field": "product_code",
+      "target_table": "lh_dc_wealth_product的product_code",
+      "context": "关联lh_dc_wealth_product的product_code，获取产品信息"
+    },
+    {
+      "source_table": "lh_dc_wealth_comprehesive_evaluation_score3",
+      "source_table_cn": "联合智评理财产品综合评价三级指标评分表",
+      "source_field": "product_code",
+      "target_table": "lh_dc_wealth_product的product_code",
+      "context": "关联lh_dc_wealth_product的product_code，获取产品信息"
+    },
+    {
+      "source_table": "lh_dc_wealth_sp_evaluation_avg",
+      "source_table_cn": "理财产品评价定量指标同类平均值表",
+      "source_field": "product_code",
+      "target_table": "lh_dc_wealth_product的product_code",
+      "context": "关联lh_dc_wealth_product的product_code，获取产品信息"
+    },
+    {
+      "source_table": "lh_dc_wealth_sp_evaluation_median",
+      "source_table_cn": "理财产品评价定量指标同类中位数表",
+      "source_field": "product_code",
+      "target_table": "lh_dc_wealth_product的product_code",
+      "context": "关联lh_dc_wealth_product的product_code，获取产品信息"
+    },
+    {
+      "source_table": "lh_dc_wealth_spp_evaluation_avg",
+      "source_table_cn": "理财产品评价定量指标同类同期限平均值表",
+      "source_field": "product_code",
+      "target_table": "lh_dc_wealth_product的product_code",
+      "context": "关联lh_dc_wealth_product的product_code，获取产品信息"
+    },
+    {
+      "source_table": "lh_dc_wealth_spp_evaluation_median",
+      "source_table_cn": "理财产品评价定量指标同类同期限中位数表",
+      "source_field": "product_code",
+      "target_table": "lh_dc_wealth_product的product_code",
+      "context": "关联lh_dc_wealth_product的product_code，获取产品信息"
+    },
+    {
+      "source_table": "lh_dc_wealth_annualized_simple_return_2019-2027",
+      "source_table_cn": "理财产品年化单利收益率表_年份分表",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息，并通过筛选main_flag=1获取子份额数据"
+    },
+    {
+      "source_table": "lh_dc_wealth_annualized_simple_return2_2019-2027",
+      "source_table_cn": "理财产品年化单利收益率表2_年份分表",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息，并通过筛选main_flag=1获取子份额数据"
+    },
+    {
+      "source_table": "lh_dc_wealth_annualized_simple_return_latest",
+      "source_table_cn": "理财产品年化单利收益率表_最新计算日期",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息，并通过筛选main_flag=1获取子份额数据"
+    },
+    {
+      "source_table": "lh_dc_wealth_annualized_compound_return_2019-2027",
+      "source_table_cn": "理财产品年化复利收益率表_年份分表",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息，并通过筛选main_flag=1获取子份额数据"
+    },
+    {
+      "source_table": "lh_dc_wealth_annualized_compound_return2_2019-2027",
+      "source_table_cn": "理财产品年化复利收益率表2_年份分表",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息，并通过筛选main_flag=1获取子份额数据"
+    },
+    {
+      "source_table": "lh_dc_wealth_accumulated_return_2019-2027",
+      "source_table_cn": "理财产品累计收益率表_年份分表",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息，并通过筛选main_flag=1获取子份额数据"
+    },
+    {
+      "source_table": "lh_dc_wealth_accumulated_return2_2019-2027",
+      "source_table_cn": "理财产品累计收益率表2_年份分表",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息，并通过筛选main_flag=1获取子份额数据"
+    },
+    {
+      "source_table": "lh_dc_wealth_bff_accumulated_return_2019-2027",
+      "source_table_cn": "理财产品固定费前累计收益率表_年份分表",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息，并通过筛选main_flag=1获取子份额数据"
+    },
+    {
+      "source_table": "lh_dc_wealth_bff_accumulated_return2_2019-2027",
+      "source_table_cn": "理财产品固定费前累计收益率表2_年份分表",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息，并通过筛选main_flag=1获取子份额数据"
+    },
+    {
+      "source_table": "lh_dc_wealth_bff_annualized_simple_return_2019-2027",
+      "source_table_cn": "理财产品固定费前年化单利收益率表_年份分表",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息，并通过筛选main_flag=1获取子份额数据"
+    },
+    {
+      "source_table": "lh_dc_wealth_bff_annualized_simple_return2_2019-2027",
+      "source_table_cn": "理财产品固定费前年化单利收益率表2_年份分表",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息，并通过筛选main_flag=1获取子份额数据"
+    },
+    {
+      "source_table": "lh_dc_wealth_bff_annualized_compound_return_2019-2027",
+      "source_table_cn": "理财产品固定费前年化复利收益率表_年份分表",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息，并通过筛选main_flag=1获取子份额数据"
+    },
+    {
+      "source_table": "lh_dc_wealth_bff_annualized_compound_return2_2019-2027",
+      "source_table_cn": "理财产品固定费前年化复利收益率表2_年份分表",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息，并通过筛选main_flag=1获取子份额数据"
+    },
+    {
+      "source_table": "lh_dc_wealth_annualized_daily_return_2019-2027",
+      "source_table_cn": "理财产品每日年化收益率表_年份分表",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息，并通过筛选main_flag=1获取子份额数据"
+    },
+    {
+      "source_table": "lh_dc_wealth_bff_annualized_daily_return_2019-2027",
+      "source_table_cn": "理财产品固定费前每日年化收益率表_年份分表",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息，并通过筛选main_flag=1获取子份额数据"
+    },
+    {
+      "source_table": "lh_dc_wealth_daily_growth_2019-2027",
+      "source_table_cn": "理财产品每日增长率表_年份分表",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息，并通过筛选main_flag=1获取子份额数据"
+    },
+    {
+      "source_table": "lh_dc_wealth_max_drawdown_2019-2027",
+      "source_table_cn": "理财产品最大回撤表_年份分表",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息，并通过筛选main_flag=1获取子份额数据"
+    },
+    {
+      "source_table": "lh_dc_wealth_max_drawdown2_2019-2027",
+      "source_table_cn": "理财产品最大回撤表2_年份分表",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息，并通过筛选main_flag=1获取子份额数据"
+    },
+    {
+      "source_table": "lh_dc_wealth_max_drawdown_latest",
+      "source_table_cn": "理财产品最大回撤表_最新计算日期",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息，并通过筛选main_flag=1获取子份额数据"
+    },
+    {
+      "source_table": "lh_dc_wealth_volatility_seven_day_basis_2019-2027",
+      "source_table_cn": "理财产品波动率表_年份分表",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息，并通过筛选main_flag=1获取子份额数据"
+    },
+    {
+      "source_table": "lh_dc_wealth_volatility_seven_day_basis2_2019-2027",
+      "source_table_cn": "理财产品波动率表2_年份分表",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息，并通过筛选main_flag=1获取子份额数据"
+    },
+    {
+      "source_table": "lh_dc_wealth_calmar1_2019-2027",
+      "source_table_cn": "理财产品卡玛比率表1_年份分表",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息，并通过筛选main_flag=1获取子份额数据"
+    },
+    {
+      "source_table": "lh_dc_wealth_calmar2_2019-2027",
+      "source_table_cn": "理财产品卡玛比率表2_年份分表",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息，并通过筛选main_flag=1获取子份额数据"
+    },
+    {
+      "source_table": "lh_dc_wealth_calmar3_2019-2027",
+      "source_table_cn": "理财产品卡玛比率表3_年份分表",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息，并通过筛选main_flag=1获取子份额数据"
+    },
+    {
+      "source_table": "lh_dc_wealth_jensen_seven_day_basis1_2019-2027",
+      "source_table_cn": "理财产品詹森比率计算表1_年份分表",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息，并通过筛选main_flag=1获取子份额数据"
+    },
+    {
+      "source_table": "lh_dc_wealth_jensen_seven_day_basis2_2019-2027",
+      "source_table_cn": "理财产品詹森比率计算表2_年份分表",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息，并通过筛选main_flag=1获取子份额数据"
+    },
+    {
+      "source_table": "lh_dc_wealth_jensen_seven_day_basis3_2019-2027",
+      "source_table_cn": "理财产品詹森比率计算表3_年份分表",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息，并通过筛选main_flag=1获取子份额数据"
+    },
+    {
+      "source_table": "lh_dc_wealth_information_ratio_seven_day_basis1_2019-2027",
+      "source_table_cn": "理财产品信息比率计算表1_年份分表",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息，并通过筛选main_flag=1获取子份额数据"
+    },
+    {
+      "source_table": "lh_dc_wealth_information_ratio_seven_day_basis2_2019-2027",
+      "source_table_cn": "理财产品信息比率计算表2_年份分表",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息，并通过筛选main_flag=1获取子份额数据"
+    },
+    {
+      "source_table": "lh_dc_wealth_information_ratio_seven_day_basis3_2019-2027",
+      "source_table_cn": "理财产品信息比率计算表3_年份分表",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息，并通过筛选main_flag=1获取子份额数据"
+    },
+    {
+      "source_table": "lh_dc_wealth_beta_seven_day_basis1_2019-2027",
+      "source_table_cn": "理财产品beta计算表1_年份分表",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息，并通过筛选main_flag=1获取子份额数据"
+    },
+    {
+      "source_table": "lh_dc_wealth_beta_seven_day_basis2_2019-2027",
+      "source_table_cn": "理财产品beta计算表2_年份分表",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息，并通过筛选main_flag=1获取子份额数据"
+    },
+    {
+      "source_table": "lh_dc_wealth_beta_seven_day_basis3_2019-2027",
+      "source_table_cn": "理财产品beta计算表3_年份分表",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息，并通过筛选main_flag=1获取子份额数据"
+    },
+    {
+      "source_table": "lh_dc_wealth_kurtosis1_2019-2027",
+      "source_table_cn": "理财产品峰度表1_年份分表",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息，并通过筛选main_flag=1获取子份额数据"
+    },
+    {
+      "source_table": "lh_dc_wealth_kurtosis2_2019-2027",
+      "source_table_cn": "理财产品峰度表2_年份分表",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息，并通过筛选main_flag=1获取子份额数据"
+    },
+    {
+      "source_table": "lh_dc_wealth_kurtosis3_2019-2027",
+      "source_table_cn": "理财产品峰度表3_年份分表",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息，并通过筛选main_flag=1获取子份额数据"
+    },
+    {
+      "source_table": "lh_dc_wealth_skewness1_2019-2027",
+      "source_table_cn": "理财产品偏度计算表1_年份分表",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息，并通过筛选main_flag=1获取子份额数据"
+    },
+    {
+      "source_table": "lh_dc_wealth_skewness2_2019-2027",
+      "source_table_cn": "理财产品偏度计算表2_年份分表",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息，并通过筛选main_flag=1获取子份额数据"
+    },
+    {
+      "source_table": "lh_dc_wealth_skewness3_2019-2027",
+      "source_table_cn": "理财产品偏度计算表3_年份分表",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息，并通过筛选main_flag=1获取子份额数据"
+    },
+    {
+      "source_table": "lh_dc_wealth_overcome_benchmark_ratio1_2019-2027",
+      "source_table_cn": "理财产品战胜业绩比较基准的比例表1_年份分表",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息，并通过筛选main_flag=1获取子份额数据"
+    },
+    {
+      "source_table": "lh_dc_wealth_overcome_benchmark_ratio2_2019-2027",
+      "source_table_cn": "理财产品战胜业绩比较基准的比例表2_年份分表",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息，并通过筛选main_flag=1获取子份额数据"
+    },
+    {
+      "source_table": "lh_dc_wealth_overcome_benchmark_ratio3_2019-2027",
+      "source_table_cn": "理财产品战胜业绩比较基准的比例表3_年份分表",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息，并通过筛选main_flag=1获取子份额数据"
+    },
+    {
+      "source_table": "lh_dc_wealth_downward_volatility_seven_day_basis_2019-2027",
+      "source_table_cn": "理财产品下行波动率表_年份分表",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息，并通过筛选main_flag=1获取子份额数据"
+    },
+    {
+      "source_table": "lh_dc_wealth_downward_volatility_seven_day_basis2_2019-2027",
+      "source_table_cn": "理财产品下行波动率表2_年份分表",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息，并通过筛选main_flag=1获取子份额数据"
+    },
+    {
+      "source_table": "lh_dc_wealth_this_month_supplement_return_2019-2027",
+      "source_table_cn": "理财产品本月以来收益率补充表_年份分表",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息，并通过筛选main_flag=1获取子份额数据"
+    },
+    {
+      "source_table": "lh_dc_wealth_this_month_supplement_before_fixed_fee_return_2019-2027",
+      "source_table_cn": "理财产品本月以来固定费前收益率补充表_年份分表",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息，并通过筛选main_flag=1获取子份额数据"
+    },
+    {
+      "source_table": "lh_dc_wealth_this_month_supplement_risk_2019-2027",
+      "source_table_cn": "理财产品的本月以来风险指标补充表_年份分表",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息，并通过筛选main_flag=1获取子份额数据"
+    },
+    {
+      "source_table": "lh_dc_wealth_this_month_supplement_risk_adjust_return_2019-2027",
+      "source_table_cn": "理财产品本月以来风险调整后收益指标计算表_年份分表",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息，并通过筛选main_flag=1获取子份额数据"
+    },
+    {
+      "source_table": "lh_dc_wealth_tracking_error_seven_day_basis1_2019-2027",
+      "source_table_cn": "理财产品跟踪误差计算表1_年份分表",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息，并通过筛选main_flag=1获取子份额数据"
+    },
+    {
+      "source_table": "lh_dc_wealth_tracking_error_seven_day_basis2_2019-2027",
+      "source_table_cn": "理财产品跟踪误差计算表2_年份分表",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息，并通过筛选main_flag=1获取子份额数据"
+    },
+    {
+      "source_table": "lh_dc_wealth_tracking_error_seven_day_basis3_2019-2027",
+      "source_table_cn": "理财产品跟踪误差计算表3_年份分表",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息，并通过筛选main_flag=1获取子份额数据"
+    },
+    {
+      "source_table": "lh_dc_wealth_net_worth_break_rate1_2019-2027",
+      "source_table_cn": "理财产品单位净值破净比率表1_年份分表",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息，并通过筛选main_flag=1获取子份额数据"
+    },
+    {
+      "source_table": "lh_dc_wealth_net_worth_break_rate2_2019-2027",
+      "source_table_cn": "理财产品单位净值破净比率表2_年份分表",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息，并通过筛选main_flag=1获取子份额数据"
+    },
+    {
+      "source_table": "lh_dc_wealth_net_worth_break_rate3_2019-2027",
+      "source_table_cn": "理财产品单位净值破净比率表3_年份分表",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息，并通过筛选main_flag=1获取子份额数据"
+    },
+    {
+      "source_table": "lh_dc_wealth_sortino_seven_day_basis_2019-2027",
+      "source_table_cn": "理财产品索提诺比率计算表_年份分表",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息，并通过筛选main_flag=1获取子份额数据"
+    },
+    {
+      "source_table": "lh_dc_wealth_sharpe_seven_day_basis_2019-2027",
+      "source_table_cn": "理财产品夏普比率计算表_年份分表",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息，并通过筛选main_flag=1获取子份额数据"
+    },
+    {
+      "source_table": "lh_dc_wealth_seven_day_supplement_2019-2027",
+      "source_table_cn": "理财产品近7日指标补充表_年份分表",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息，并通过筛选main_flag=1获取子份额数据"
+    },
+    {
+      "source_table": "lh_dc_wealth_excess_return_2019-2027",
+      "source_table_cn": "理财产品超额收益率表_年份分表",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息，并通过筛选main_flag=1获取子份额数据"
+    },
+    {
+      "source_table": "lh_dc_wealth_interpolate_value_2019-2027",
+      "source_table_cn": "理财产品净值插值表_年份分表",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息，并通过筛选main_flag=1获取子份额数据"
+    },
+    {
+      "source_table": "lh_dc_wealth_open_period_index",
+      "source_table_cn": "理财产品开放周期指标计算表",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息，并通过筛选main_flag=1获取子份额数据"
+    },
+    {
+      "source_table": "lh_dc_wealth_open_period_index2",
+      "source_table_cn": "理财产品开放周期指标计算表2",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息，并通过筛选main_flag=1获取子份额数据"
+    },
+    {
+      "source_table": "lh_dc_wealth_open_period_return",
+      "source_table_cn": "理财产品开放周期收益指标计算表",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息，并通过筛选main_flag=1获取子份额数据"
+    },
+    {
+      "source_table": "lh_dc_wealth_open_period_risk",
+      "source_table_cn": "理财产品开放周期风险指标计算表",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息，并通过筛选main_flag=1获取子份额数据"
+    },
+    {
+      "source_table": "lh_dc_wealth_open_period_risk_adjust_return",
+      "source_table_cn": "理财产品开放周期风险调整后收益指标计算表",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息，并通过筛选main_flag=1获取子份额数据"
+    },
+    {
+      "source_table": "lh_dc_wealth_open_period_information_ratio",
+      "source_table_cn": "理财产品开放周期信息比率指标计算表",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息，并通过筛选main_flag=1获取子份额数据"
+    },
+    {
+      "source_table": "lh_dc_wealth_open_period_net_worth_break_rate",
+      "source_table_cn": "理财产品开放周期净值破净比率表",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息，并通过筛选main_flag=1获取子份额数据"
+    },
+    {
+      "source_table": "lh_dc_wealth_open_period_overcome_benchmark_ratio",
+      "source_table_cn": "理财产品开放周期战胜业绩比较基准的比例表",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息，并通过筛选main_flag=1获取子份额数据"
+    },
+    {
+      "source_table": "lh_dc_wealth_positive_open_period_return",
+      "source_table_cn": "理财产品开放周期理财产品开放周期正收益率表",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息，并通过筛选main_flag=1获取子份额数据"
+    },
+    {
+      "source_table": "lh_dc_wealth_benchmark_summary",
+      "source_table_cn": "业绩比较基准汇总表",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息"
+    },
+    {
+      "source_table": "lh_dc_wealth_benchmark_summary",
+      "source_table_cn": "业绩比较基准汇总表",
+      "source_field": "benchmark_form",
+      "target_table": "lh_dc_wealth_constant_dict字典表",
+      "context": "关联lh_dc_wealth_constant_dict字典表，并筛选dict_type='benchmark_form'，获取字典值"
+    },
+    {
+      "source_table": "lh_dc_wealth_benchmark_summary",
+      "source_table_cn": "业绩比较基准汇总表",
+      "source_field": "official_benchmark_form",
+      "target_table": "lh_dc_wealth_constant_dict字典表",
+      "context": "关联lh_dc_wealth_constant_dict字典表，并筛选dict_type='official_benchmark_form'，获取字典值"
+    },
+    {
+      "source_table": "lh_dc_wealth_max_drawdown_time_2019-2027",
+      "source_table_cn": "理财产品最大回撤时间表_年份分表",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息，并通过筛选main_flag=1获取子份额数据"
+    },
+    {
+      "source_table": "lh_dc_wealth_open_period_max_drawdown",
+      "source_table_cn": "理财产品开放周期最大回撤时间表",
+      "source_field": "sub_id",
+      "target_table": "lh_dc_wealth_sub_product表的sub_id",
+      "context": "关联lh_dc_wealth_sub_product表的sub_id，获取子产品基本信息，并通过筛选main_flag=1获取子份额数据"
+    }
+  ],
+  "table_relations": {
+    "lh_dc_wealth_org": [
+      {
+        "source_table": "lh_dc_wealth_app_shelf_label_data",
+        "source_field": "org_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_app_shelf_label_source",
+        "source_field": "org_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_app_daily_product_data",
+        "source_field": "sale_org_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_app_daily_product_data",
+        "source_field": "issue_org_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_app_product_data",
+        "source_field": "sale_org_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_app_product_data",
+        "source_field": "issue_org_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_app_data_parse",
+        "source_field": "org_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_product",
+        "source_field": "org_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_code_change_history",
+        "source_field": "org_id_new"
+      },
+      {
+        "source_table": "lh_dc_wealth_code_change_history",
+        "source_field": "org_id_old"
+      },
+      {
+        "source_table": "lh_dc_wealth_sub_product",
+        "source_field": "org_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_series",
+        "source_field": "org_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_sub_series",
+        "source_field": "org_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_affiliate_agencies",
+        "source_field": "org_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_contract_agency",
+        "source_field": "bank_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_contract_agency",
+        "source_field": "sales_agency_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_product_sub_balance_2019~2027",
+        "source_field": "org_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_product_name",
+        "source_field": "org_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_product_org_relation",
+        "source_field": "org_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_inv_manager_basic_info",
+        "source_field": "bank_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_org_balance_sheet",
+        "source_field": "org_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_org_income_statement",
+        "source_field": "org_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_org_cash_flow_statement",
+        "source_field": "org_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_org_finance_indicators",
+        "source_field": "org_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_org_custody_indicators",
+        "source_field": "org_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_org_financial_issue",
+        "source_field": "org_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_org_financial_existence",
+        "source_field": "org_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_org_financial_expire",
+        "source_field": "org_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_org_financial_invest_asset_direct",
+        "source_field": "org_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_org_financial_invest_asset",
+        "source_field": "org_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_tag_product_code",
+        "source_field": "org_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_tag_sale_code",
+        "source_field": "org_id"
+      }
+    ],
+    "lh_dc_wealth_product的product_code": [
+      {
+        "source_table": "lh_dc_wealth_app_shelf_label_data",
+        "source_field": "product_code"
+      },
+      {
+        "source_table": "lh_dc_wealth_cash_tool_detail",
+        "source_field": "underlying_product_code"
+      },
+      {
+        "source_table": "lh_dc_wealth_app_data_parse",
+        "source_field": "product_code"
+      },
+      {
+        "source_table": "lh_dc_wealth_code_change_history",
+        "source_field": "product_code_new"
+      },
+      {
+        "source_table": "lh_dc_wealth_product_risk_adjust",
+        "source_field": "product_code"
+      },
+      {
+        "source_table": "lh_dc_wealth_chinawealth_affiliate_agencies",
+        "source_field": "product_code"
+      },
+      {
+        "source_table": "lh_dc_wealth_product_balance_2019~2027",
+        "source_field": "product_code"
+      },
+      {
+        "source_table": "lh_dc_wealth_chinawealth_product",
+        "source_field": "product_code"
+      },
+      {
+        "source_table": "lh_dc_chinawealth_product_data",
+        "source_field": "product_code"
+      },
+      {
+        "source_table": "lh_dc_wealth_product_net_worth_chinawealth",
+        "source_field": "product_code"
+      },
+      {
+        "source_table": "lh_dc_wealth_chinawealth_code_change_history",
+        "source_field": "product_code_new"
+      },
+      {
+        "source_table": "lh_dc_wealth_innovation_case",
+        "source_field": "innovation_code"
+      },
+      {
+        "source_table": "lh_dc_wealth_tag_product_code",
+        "source_field": "product_code"
+      },
+      {
+        "source_table": "lh_dc_wealth_tag_sale_code",
+        "source_field": "product_code"
+      },
+      {
+        "source_table": "lh_dc_wealth_simple_return_ranking_2023-2027",
+        "source_field": "product_code"
+      },
+      {
+        "source_table": "lh_dc_wealth_compound_return_ranking_2023-2027",
+        "source_field": "product_code"
+      },
+      {
+        "source_table": "lh_dc_wealth_max_drawdown_ranking_2023-2027",
+        "source_field": "product_code"
+      },
+      {
+        "source_table": "lh_dc_wealth_volatility_ranking_2023-2027",
+        "source_field": "product_code"
+      },
+      {
+        "source_table": "lh_dc_wealth_downward_volatility_ranking_2023-2027",
+        "source_field": "product_code"
+      },
+      {
+        "source_table": "lh_dc_wealth_sharpe_ranking_2023-2027",
+        "source_field": "product_code"
+      },
+      {
+        "source_table": "lh_dc_wealth_calmar_ranking_2023-2027",
+        "source_field": "product_code"
+      },
+      {
+        "source_table": "lh_dc_wealth_sortino_ranking_2023-2027",
+        "source_field": "product_code"
+      },
+      {
+        "source_table": "lh_dc_wealth_information_ratio_ranking_2023-2027",
+        "source_field": "product_code"
+      },
+      {
+        "source_table": "lh_dc_wealth_open_period_index_ranking_2023-2027",
+        "source_field": "product_code"
+      },
+      {
+        "source_table": "lh_dc_wealth_qualitative_evaluation_data",
+        "source_field": "product_code"
+      },
+      {
+        "source_table": "lh_dc_wealth_return_evaluation_data",
+        "source_field": "product_code"
+      },
+      {
+        "source_table": "lh_dc_wealth_return_evaluation_score1",
+        "source_field": "product_code"
+      },
+      {
+        "source_table": "lh_dc_wealth_return_evaluation_score2",
+        "source_field": "product_code"
+      },
+      {
+        "source_table": "lh_dc_wealth_return_evaluation_score3",
+        "source_field": "product_code"
+      },
+      {
+        "source_table": "lh_dc_wealth_risk_evaluation_data",
+        "source_field": "product_code"
+      },
+      {
+        "source_table": "lh_dc_wealth_risk_evaluation_score1",
+        "source_field": "product_code"
+      },
+      {
+        "source_table": "lh_dc_wealth_risk_evaluation_score2",
+        "source_field": "product_code"
+      },
+      {
+        "source_table": "lh_dc_wealth_risk_evaluation_score3",
+        "source_field": "product_code"
+      },
+      {
+        "source_table": "lh_dc_wealth_comprehesive_evaluation_data",
+        "source_field": "product_code"
+      },
+      {
+        "source_table": "lh_dc_wealth_comprehesive_evaluation_score1",
+        "source_field": "product_code"
+      },
+      {
+        "source_table": "lh_dc_wealth_comprehesive_evaluation_score2",
+        "source_field": "product_code"
+      },
+      {
+        "source_table": "lh_dc_wealth_comprehesive_evaluation_score3",
+        "source_field": "product_code"
+      },
+      {
+        "source_table": "lh_dc_wealth_sp_evaluation_avg",
+        "source_field": "product_code"
+      },
+      {
+        "source_table": "lh_dc_wealth_sp_evaluation_median",
+        "source_field": "product_code"
+      },
+      {
+        "source_table": "lh_dc_wealth_spp_evaluation_avg",
+        "source_field": "product_code"
+      },
+      {
+        "source_table": "lh_dc_wealth_spp_evaluation_median",
+        "source_field": "product_code"
+      }
+    ],
+    "lh_dc_wealth_app_shelf_label_source表的shelf_label_mark": [
+      {
+        "source_table": "lh_dc_wealth_app_shelf_label_data",
+        "source_field": "shelf_label"
+      }
+    ],
+    "lh_dc_wealth_app_shelf_label_data表的shelf_label": [
+      {
+        "source_table": "lh_dc_wealth_app_shelf_label_source",
+        "source_field": "shelf_label_mark"
+      }
+    ],
+    "lh_dc_wealth_sub_product表的sub_id": [
+      {
+        "source_table": "lh_dc_wealth_app_daily_product_data",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_app_product_data",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_inner_code_change_history",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_affiliate_agencies",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_product_open_date",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_purchase",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_redemption",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_redemption_date",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_commision_charge",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_progressive_commission_charge",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_floating_commision_charge",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_performance_benchmark",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_benchmark_numeric",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_benchmark_index",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_benchmark_floating",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_struct_benchmark",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_product_sub_balance_2019~2027",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_payment_history",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_payment_summary",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_initial_net_worth",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_product_net_worth_history_2019~2027",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_product_disclosure_style",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_product_name",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_product_org_relation",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_capital_guard",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_product_extension",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_product_amount",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_underlying_attachment",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_sub_text_content",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_simple_return_ranking_2023-2027",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_compound_return_ranking_2023-2027",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_max_drawdown_ranking_2023-2027",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_volatility_ranking_2023-2027",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_downward_volatility_ranking_2023-2027",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_sharpe_ranking_2023-2027",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_calmar_ranking_2023-2027",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_sortino_ranking_2023-2027",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_information_ratio_ranking_2023-2027",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_open_period_index_ranking_2023-2027",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_annualized_simple_return_2019-2027",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_annualized_simple_return2_2019-2027",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_annualized_simple_return_latest",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_annualized_compound_return_2019-2027",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_annualized_compound_return2_2019-2027",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_accumulated_return_2019-2027",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_accumulated_return2_2019-2027",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_bff_accumulated_return_2019-2027",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_bff_accumulated_return2_2019-2027",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_bff_annualized_simple_return_2019-2027",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_bff_annualized_simple_return2_2019-2027",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_bff_annualized_compound_return_2019-2027",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_bff_annualized_compound_return2_2019-2027",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_annualized_daily_return_2019-2027",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_bff_annualized_daily_return_2019-2027",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_daily_growth_2019-2027",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_max_drawdown_2019-2027",
+        "source_field": "product_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_max_drawdown2_2019-2027",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_max_drawdown_latest",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_volatility_seven_day_basis_2019-2027",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_volatility_seven_day_basis2_2019-2027",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_calmar1_2019-2027",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_calmar2_2019-2027",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_calmar3_2019-2027",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_jensen_seven_day_basis1_2019-2027",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_jensen_seven_day_basis2_2019-2027",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_jensen_seven_day_basis3_2019-2027",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_information_ratio_seven_day_basis1_2019-2027",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_information_ratio_seven_day_basis2_2019-2027",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_information_ratio_seven_day_basis3_2019-2027",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_beta_seven_day_basis1_2019-2027",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_beta_seven_day_basis2_2019-2027",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_beta_seven_day_basis3_2019-2027",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_kurtosis1_2019-2027",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_kurtosis2_2019-2027",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_kurtosis3_2019-2027",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_skewness1_2019-2027",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_skewness2_2019-2027",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_skewness3_2019-2027",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_overcome_benchmark_ratio1_2019-2027",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_overcome_benchmark_ratio2_2019-2027",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_overcome_benchmark_ratio3_2019-2027",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_downward_volatility_seven_day_basis_2019-2027",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_downward_volatility_seven_day_basis2_2019-2027",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_this_month_supplement_return_2019-2027",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_this_month_supplement_before_fixed_fee_return_2019-2027",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_this_month_supplement_risk_2019-2027",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_this_month_supplement_risk_adjust_return_2019-2027",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_tracking_error_seven_day_basis1_2019-2027",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_tracking_error_seven_day_basis2_2019-2027",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_tracking_error_seven_day_basis3_2019-2027",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_net_worth_break_rate1_2019-2027",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_net_worth_break_rate2_2019-2027",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_net_worth_break_rate3_2019-2027",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_sortino_seven_day_basis_2019-2027",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_sharpe_seven_day_basis_2019-2027",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_seven_day_supplement_2019-2027",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_excess_return_2019-2027",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_interpolate_value_2019-2027",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_open_period_index",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_open_period_index2",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_open_period_return",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_open_period_risk",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_open_period_risk_adjust_return",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_open_period_information_ratio",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_open_period_net_worth_break_rate",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_open_period_overcome_benchmark_ratio",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_positive_open_period_return",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_benchmark_summary",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_max_drawdown_time_2019-2027",
+        "source_field": "sub_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_open_period_max_drawdown",
+        "source_field": "sub_id"
+      }
+    ],
+    "lh_dc_wealth_cash_tool表的cash_id": [
+      {
+        "source_table": "lh_dc_wealth_cash_tool_detail",
+        "source_field": "cash_id"
+      }
+    ],
+    "lh_dc_wealth_sub_product的product_code": [
+      {
+        "source_table": "lh_dc_wealth_cash_tool_detail",
+        "source_field": "underlying_sale_code"
+      },
+      {
+        "source_table": "lh_dc_wealth_tag_sale_code",
+        "source_field": "sale_code"
+      }
+    ],
+    "lh_dc_wealth_sub_product表的sale_code": [
+      {
+        "source_table": "lh_dc_wealth_app_data_parse",
+        "source_field": "bank_inner_code"
+      }
+    ],
+    "lh_dc_wealth_constant_dict字典表": [
+      {
+        "source_table": "lh_dc_wealth_product",
+        "source_field": "raising_type"
+      },
+      {
+        "source_table": "lh_dc_wealth_product",
+        "source_field": "raising_currency"
+      },
+      {
+        "source_table": "lh_dc_wealth_product",
+        "source_field": "principal_currency"
+      },
+      {
+        "source_table": "lh_dc_wealth_product",
+        "source_field": "revenue_currency"
+      },
+      {
+        "source_table": "lh_dc_wealth_product",
+        "source_field": "actual_raising_statement"
+      },
+      {
+        "source_table": "lh_dc_wealth_product",
+        "source_field": "oper_pattern"
+      },
+      {
+        "source_table": "lh_dc_wealth_product",
+        "source_field": "open_type"
+      },
+      {
+        "source_table": "lh_dc_wealth_product",
+        "source_field": "open_type2"
+      },
+      {
+        "source_table": "lh_dc_wealth_product",
+        "source_field": "product_status"
+      },
+      {
+        "source_table": "lh_dc_wealth_product",
+        "source_field": "is_embedded_type"
+      },
+      {
+        "source_table": "lh_dc_wealth_code_change_history",
+        "source_field": "change_reason"
+      },
+      {
+        "source_table": "lh_dc_wealth_sub_product",
+        "source_field": "actual_raising_statement"
+      },
+      {
+        "source_table": "lh_dc_wealth_sub_product",
+        "source_field": "internal_rating"
+      },
+      {
+        "source_table": "lh_dc_wealth_sub_product",
+        "source_field": "product_revenue_type"
+      },
+      {
+        "source_table": "lh_dc_wealth_sub_product",
+        "source_field": "product_status"
+      },
+      {
+        "source_table": "lh_dc_wealth_sub_product",
+        "source_field": "struct_type"
+      },
+      {
+        "source_table": "lh_dc_wealth_purchase",
+        "source_field": "customer_type"
+      },
+      {
+        "source_table": "lh_dc_wealth_purchase",
+        "source_field": "sales_channel"
+      },
+      {
+        "source_table": "lh_dc_wealth_purchase",
+        "source_field": "subscription_frequency_unit"
+      },
+      {
+        "source_table": "lh_dc_wealth_purchase",
+        "source_field": "subscription_period_unit"
+      },
+      {
+        "source_table": "lh_dc_wealth_redemption",
+        "source_field": "redemption_frequency_unit"
+      },
+      {
+        "source_table": "lh_dc_wealth_redemption",
+        "source_field": "redemption_period_units"
+      },
+      {
+        "source_table": "lh_dc_wealth_progressive_commission_charge",
+        "source_field": "fee_type"
+      },
+      {
+        "source_table": "lh_dc_wealth_floating_commision_charge",
+        "source_field": "billing_basis"
+      },
+      {
+        "source_table": "lh_dc_wealth_floating_commision_charge",
+        "source_field": "calculation_method"
+      },
+      {
+        "source_table": "lh_dc_wealth_floating_commision_charge",
+        "source_field": "after_collection_yield_min"
+      },
+      {
+        "source_table": "lh_dc_wealth_performance_benchmark",
+        "source_field": "benchmark_form"
+      },
+      {
+        "source_table": "lh_dc_wealth_index_info",
+        "source_field": "index_classification"
+      },
+      {
+        "source_table": "lh_dc_wealth_index_info",
+        "source_field": "index_type"
+      },
+      {
+        "source_table": "lh_dc_wealth_product_investment_scope",
+        "source_field": "investment_type"
+      },
+      {
+        "source_table": "lh_dc_wealth_product_investment_scope_his",
+        "source_field": "investment_type"
+      },
+      {
+        "source_table": "lh_cal_wealth_classification",
+        "source_field": "investment_type"
+      },
+      {
+        "source_table": "lh_cal_wealth_classification_history",
+        "source_field": "investment_type"
+      },
+      {
+        "source_table": "lh_dc_wealth_asset_direct_details",
+        "source_field": "primary_asset_classify"
+      },
+      {
+        "source_table": "lh_dc_wealth_asset_direct_details",
+        "source_field": "secondary_asset_classify"
+      },
+      {
+        "source_table": "lh_dc_wealth_asset_direct_details",
+        "source_field": "tertiary_asset_classify"
+      },
+      {
+        "source_table": "lh_dc_wealth_asset_direct_details",
+        "source_field": "quaternary_asset_classify"
+      },
+      {
+        "source_table": "lh_dc_wealth_asset_details",
+        "source_field": "primary_asset_classify"
+      },
+      {
+        "source_table": "lh_dc_wealth_asset_details",
+        "source_field": "secondary_asset_classify"
+      },
+      {
+        "source_table": "lh_dc_wealth_asset_details",
+        "source_field": "tertiary_asset_classify"
+      },
+      {
+        "source_table": "lh_dc_wealth_asset_details",
+        "source_field": "quaternary_asset_classify"
+      },
+      {
+        "source_table": "lh_dc_wealth_asset_direct_prop",
+        "source_field": "primary_asset_classify"
+      },
+      {
+        "source_table": "lh_dc_wealth_asset_direct_prop",
+        "source_field": "secondary_asset_classify"
+      },
+      {
+        "source_table": "lh_dc_wealth_asset_direct_prop",
+        "source_field": "tertiary_asset_classify"
+      },
+      {
+        "source_table": "lh_dc_wealth_asset_direct_prop",
+        "source_field": "quaternary_asset_classify"
+      },
+      {
+        "source_table": "lh_dc_wealth_asset_penetrating_prop",
+        "source_field": "primary_asset_classify"
+      },
+      {
+        "source_table": "lh_dc_wealth_asset_penetrating_prop",
+        "source_field": "secondary_asset_classify"
+      },
+      {
+        "source_table": "lh_dc_wealth_asset_penetrating_prop",
+        "source_field": "tertiary_asset_classify"
+      },
+      {
+        "source_table": "lh_dc_wealth_asset_penetrating_prop",
+        "source_field": "quaternary_asset_classify"
+      },
+      {
+        "source_table": "lh_dc_wealth_asset_details_non",
+        "source_field": "change_type"
+      },
+      {
+        "source_table": "lh_dc_wealth_product_balance_2019~2027",
+        "source_field": "asset_amount_source"
+      },
+      {
+        "source_table": "lh_dc_wealth_product_sub_balance_2019~2027",
+        "source_field": "asset_amount_source"
+      },
+      {
+        "source_table": "lh_dc_wealth_payment_history",
+        "source_field": "payment_disclosure"
+      },
+      {
+        "source_table": "lh_dc_wealth_payment_summary",
+        "source_field": "payment_type"
+      },
+      {
+        "source_table": "lh_dc_wealth_payment_summary",
+        "source_field": "payment_remark"
+      },
+      {
+        "source_table": "lh_dc_wealth_initial_net_worth",
+        "source_field": "frequency"
+      },
+      {
+        "source_table": "lh_dc_wealth_initial_net_worth",
+        "source_field": "dividend_type"
+      },
+      {
+        "source_table": "lh_dc_wealth_product_disclosure_style",
+        "source_field": "disclosure_style"
+      },
+      {
+        "source_table": "lh_dc_wealth_product_val_method",
+        "source_field": "primary_asset_classify"
+      },
+      {
+        "source_table": "lh_dc_wealth_product_val_method",
+        "source_field": "secondary_asset_classify"
+      },
+      {
+        "source_table": "lh_dc_wealth_product_val_method",
+        "source_field": "valuation_method"
+      },
+      {
+        "source_table": "lh_dc_wealth_product_name",
+        "source_field": "product_all_name_source"
+      },
+      {
+        "source_table": "lh_dc_wealth_product_org_relation",
+        "source_field": "org_role"
+      },
+      {
+        "source_table": "lh_dc_wealth_capital_guard",
+        "source_field": "principal_arrival_date"
+      },
+      {
+        "source_table": "lh_dc_wealth_capital_guard",
+        "source_field": "income_arrival_date"
+      },
+      {
+        "source_table": "lh_dc_wealth_capital_guard",
+        "source_field": "subscribe_confirmation_date"
+      },
+      {
+        "source_table": "lh_dc_wealth_capital_guard",
+        "source_field": "redemption_confirmation_date"
+      },
+      {
+        "source_table": "lh_dc_wealth_inv_manager_basic_info",
+        "source_field": "good_type"
+      },
+      {
+        "source_table": "lh_dc_wealth_inv_manager_basic_info",
+        "source_field": "good_area"
+      },
+      {
+        "source_table": "lh_dc_wealth_inv_manager_basic_info",
+        "source_field": "good_industry"
+      },
+      {
+        "source_table": "lh_dc_wealth_inv_manager_basic_info",
+        "source_field": "investment_style"
+      },
+      {
+        "source_table": "lh_dc_wealth_inv_manager_basic_info",
+        "source_field": "good_variety"
+      },
+      {
+        "source_table": "lh_dc_wealth_org",
+        "source_field": "bank_classification"
+      },
+      {
+        "source_table": "lh_dc_wealth_underlying_attachment",
+        "source_field": "attachment_type"
+      },
+      {
+        "source_table": "lh_dc_wealth_product_text_content",
+        "source_field": "data_type"
+      },
+      {
+        "source_table": "lh_dc_wealth_sub_text_content",
+        "source_field": "data_type"
+      },
+      {
+        "source_table": "lh_dc_wealth_zp_index",
+        "source_field": "index_name"
+      },
+      {
+        "source_table": "lh_dc_wealth_simple_return_ranking_2023-2027",
+        "source_field": "product_type"
+      },
+      {
+        "source_table": "lh_dc_wealth_simple_return_ranking_2023-2027",
+        "source_field": "product_and_period_type"
+      },
+      {
+        "source_table": "lh_dc_wealth_compound_return_ranking_2023-2027",
+        "source_field": "product_type"
+      },
+      {
+        "source_table": "lh_dc_wealth_compound_return_ranking_2023-2027",
+        "source_field": "product_and_period_type"
+      },
+      {
+        "source_table": "lh_dc_wealth_max_drawdown_ranking_2023-2027",
+        "source_field": "product_type"
+      },
+      {
+        "source_table": "lh_dc_wealth_max_drawdown_ranking_2023-2027",
+        "source_field": "product_and_period_type"
+      },
+      {
+        "source_table": "lh_dc_wealth_volatility_ranking_2023-2027",
+        "source_field": "product_type"
+      },
+      {
+        "source_table": "lh_dc_wealth_volatility_ranking_2023-2027",
+        "source_field": "product_and_period_type"
+      },
+      {
+        "source_table": "lh_dc_wealth_downward_volatility_ranking_2023-2027",
+        "source_field": "product_type"
+      },
+      {
+        "source_table": "lh_dc_wealth_downward_volatility_ranking_2023-2027",
+        "source_field": "product_and_period_type"
+      },
+      {
+        "source_table": "lh_dc_wealth_sharpe_ranking_2023-2027",
+        "source_field": "product_type"
+      },
+      {
+        "source_table": "lh_dc_wealth_sharpe_ranking_2023-2027",
+        "source_field": "product_and_period_type"
+      },
+      {
+        "source_table": "lh_dc_wealth_calmar_ranking_2023-2027",
+        "source_field": "product_type"
+      },
+      {
+        "source_table": "lh_dc_wealth_calmar_ranking_2023-2027",
+        "source_field": "product_and_period_type"
+      },
+      {
+        "source_table": "lh_dc_wealth_sortino_ranking_2023-2027",
+        "source_field": "product_type"
+      },
+      {
+        "source_table": "lh_dc_wealth_sortino_ranking_2023-2027",
+        "source_field": "product_and_period_type"
+      },
+      {
+        "source_table": "lh_dc_wealth_information_ratio_ranking_2023-2027",
+        "source_field": "product_type"
+      },
+      {
+        "source_table": "lh_dc_wealth_information_ratio_ranking_2023-2027",
+        "source_field": "product_and_period_type"
+      },
+      {
+        "source_table": "lh_dc_wealth_open_period_index_ranking_2023-2027",
+        "source_field": "product_type"
+      },
+      {
+        "source_table": "lh_dc_wealth_open_period_index_ranking_2023-2027",
+        "source_field": "product_and_period_type"
+      },
+      {
+        "source_table": "lh_dc_wealth_benchmark_summary",
+        "source_field": "benchmark_form"
+      },
+      {
+        "source_table": "lh_dc_wealth_benchmark_summary",
+        "source_field": "official_benchmark_form"
+      }
+    ],
+    "lh_dc_wealth_product的product_id": [
+      {
+        "source_table": "lh_dc_wealth_code_change_history",
+        "source_field": "product_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_product_series",
+        "source_field": "product_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_product_series_relation",
+        "source_field": "product_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_product_investment_scope",
+        "source_field": "product_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_product_investment_scope_his",
+        "source_field": "product_id"
+      },
+      {
+        "source_table": "lh_cal_wealth_classification",
+        "source_field": "product_id"
+      },
+      {
+        "source_table": "lh_cal_wealth_classification_history",
+        "source_field": "product_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_classification_official",
+        "source_field": "product_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_classification_official_history",
+        "source_field": "product_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_asset_direct_details",
+        "source_field": "product_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_asset_details",
+        "source_field": "product_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_asset_direct_prop",
+        "source_field": "product_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_asset_penetrating_prop",
+        "source_field": "product_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_asset_details_non",
+        "source_field": "product_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_inv_related_issue",
+        "source_field": "product_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_inv_related_underwriting",
+        "source_field": "product_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_inv_related_other",
+        "source_field": "product_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_leverage_ratio",
+        "source_field": "product_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_product_val_method",
+        "source_field": "product_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_calculating_factors",
+        "source_field": "product_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_product_org_relation",
+        "source_field": "product_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_product_amount_total",
+        "source_field": "product_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_product_manager_relation",
+        "source_field": "product_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_product_strategy",
+        "source_field": "product_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_product_strategy_description",
+        "source_field": "product_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_product_text_content",
+        "source_field": "id"
+      }
+    ],
+    "lh_dc_wealth_series表的series_id": [
+      {
+        "source_table": "lh_dc_wealth_product_series",
+        "source_field": "series_id"
+      },
+      {
+        "source_table": "lh_dc_wealth_product_series_relation",
+        "source_field": "series_id"
+      }
+    ],
+    "lh_dc_wealth_sub_series表的sub_series_id": [
+      {
+        "source_table": "lh_dc_wealth_product_series",
+        "source_field": "sub_series_id"
+      }
+    ],
+    "lh_dc_wealth_index_info": [
+      {
+        "source_table": "lh_dc_wealth_benchmark_index",
+        "source_field": "index_id"
+      }
+    ],
+    "lh_dc_wealth_index_data": [
+      {
+        "source_table": "lh_dc_wealth_benchmark_index",
+        "source_field": "index_id"
+      }
+    ],
+    "lh_dc_wealth_index_data表的index_id": [
+      {
+        "source_table": "lh_dc_wealth_index_info",
+        "source_field": "id"
+      }
+    ],
+    "lh_dc_wealth_index_info的id": [
+      {
+        "source_table": "lh_dc_wealth_index_data",
+        "source_field": "index_id"
+      }
+    ],
+    "lh_dc_wealth_product表的raising_currency": [
+      {
+        "source_table": "lh_dc_wealth_exchange_rate",
+        "source_field": "ex_type"
+      }
+    ],
+    "lh_dc_wealth_inv_manager_basic_info的manager_id": [
+      {
+        "source_table": "lh_dc_wealth_product_manager_relation",
+        "source_field": "manager_id"
+      }
+    ],
+    "lh_dc_wealth_zp_index_detail的zp_index_id": [
+      {
+        "source_table": "lh_dc_wealth_zp_index",
+        "source_field": "id"
+      }
+    ],
+    "lh_dc_wealth_zp_index的zp_index_id": [
+      {
+        "source_table": "lh_dc_wealth_zp_index_detail",
+        "source_field": "zp_index_id"
+      }
+    ]
+  }
+}

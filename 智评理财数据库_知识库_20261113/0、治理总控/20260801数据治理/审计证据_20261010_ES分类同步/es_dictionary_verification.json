@@ -1,0 +1,12 @@
+{
+  "records": 1735,
+  "indices": 11,
+  "business_majors": 24,
+  "business_minors": 39,
+  "historical_fields": 122,
+  "current_fields": 1613,
+  "unique_index_fields": 1735,
+  "all_categories_complete": true,
+  "all_md_field_cells_match": true,
+  "source_sha256": "634ddf12bc2bce559a126aca7fc3d8c0c49c26066fc1489ded2c57d2f5dfef23"
+}

@@ -1,0 +1,16 @@
+# ===== 智评理财数据库 · 本知识库本地忽略规则（2026-09-17 新建）=====
+# 说明：仓库根的 .gitignore 位于上层目录（E:/AI/knowledge/cyd_knowledge/.gitignore），
+#       本文件用于登记"知识库内部"专属的忽略项，随知识库一起分发。
+
+# 1) 指标计算同步工具的备份区：index_calculate 同步时生成的时间戳快照（内含模块副本，
+#    如 mydb_module.py）。属备份产物、非生产代码；一旦入库会被"生产代码统一引导"
+#    等全库扫描类契约测试（tests/test_no_syspath_insert_in_production.py）误判为违规。
+scripts/_sync_backup/
+
+# 2) 本机身份文件：各端本地维护（内容取 scripts/Param_Data.py::MACHINE_MODE_MAP 的 key），
+#    用于自动路由数据库连接模式，不随 git 同步（仓库根 .gitignore 亦有兜底规则）。
+.pc_name
+
+# 本机连接选择及原子写入临时文件，不随 Git 同步
+.db_connection.json
+.db_connection.*.tmp

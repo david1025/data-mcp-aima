@@ -1,0 +1,81 @@
+--- C:\Users\崔彦达\.agents\skills\zhiping-data-export\SKILL.md
++++ C:\Users\崔彦达\.agents\skills\zhiping-data-export\SKILL.md
+@@ -385,9 +385,16 @@
+ ```python
+ import importlib.util, sys, os
+ _KB = os.environ.get('ZHIPING_KB_ROOT', r'e:\AI\knowledge\cyd_knowledge\career\职业经验\数据库架构\智评理财数据库')
+-sys.path.insert(0, os.path.join(_KB, 'scripts', 'batch'))
+-sys.path.insert(0, os.path.join(_KB, 'scripts'))
+-from task_router import dispatch
++# 通过统一模块引导，兼容从知识库以外的目录启动。
++_KB_PATH_FILE = os.path.join(_KB, 'scripts', 'kb_path.py')
++_KB_PATH_SPEC = importlib.util.spec_from_file_location('kb_path', _KB_PATH_FILE)
++if _KB_PATH_SPEC is None or _KB_PATH_SPEC.loader is None:
++    raise ImportError(f'无法加载 kb_path: {_KB_PATH_FILE}')
++_KB_PATH_MODULE = importlib.util.module_from_spec(_KB_PATH_SPEC)
++sys.modules.setdefault('kb_path', _KB_PATH_MODULE)
++_KB_PATH_SPEC.loader.exec_module(_KB_PATH_MODULE)
++import kb_path  # noqa: E402
++from scripts.batch.task_router import dispatch
+ result = dispatch(task)  # task 是包含'序号'/'任务分类'/'任务主题'/'任务内容'/'导出文件路径' 的 dict
+ ```
+ 
+@@ -449,3 +456,5 @@
+ - 性能优化共享入口改名/新增时，需同步修订 `references/performance_optimization.md` 的 §2 唯一共享入口对照表
+ - **修订记录**：2026-09-23 — 统一「常识」查询顺序（§0.1.7 改为"先《权威事实清单》→ 再《基础常识定期更新文档》"，与 §0.5.2 及 `references/anti_hallucination.md` 一致）
+ - **修订记录**：2026-09-23 — 新增「样例数据检查」前置环节：§2 增加 Step 2 后置说明、§2.1.3 增加 [Phase 4]/[Phase 5]、§2.1.6 增加样例说明、§3.1 增加速查条目；对外部共享模块 `scripts/sample_data_check.py` 与 `dispatch(sample_mode=...)`
++
++- **修订记录**：2026-10-09 — 审计同步统一引导示例与常识读取顺序；依据《权威事实清单》§〇及《数据提取规范》的 kb_path 引导纪律（CHG-20261009-005）。
+
+--- C:\Users\崔彦达\.agents\skills\zhiping-data-check\SKILL.md
++++ C:\Users\崔彦达\.agents\skills\zhiping-data-check\SKILL.md
+@@ -58,7 +58,7 @@
+ 
+ **7. 反幻觉（红线）**
+ - **缺失即声明**：底层数据 / 字段 / 底稿缺失或取不到时，**如实声明"缺失"并停下**，严禁编造、估算、或用同类值 / 默认值顶替。
+-- **常识查询**：概念 / 名词 / 口径拿不准时，**先查知识库「常识」部分**（`{KB_ROOT}/0、治理总控/基础常识定期更新文档.md`；必要时上级 `{KB_ROOT}/0、治理总控/权威事实清单.md`），**不得凭记忆回答**；仍未覆盖再走"缺口即停"。
++- **常识查询**：概念 / 名词 / 口径拿不准时，**先查知识库「常识」部分**（先读 `{KB_ROOT}/0、治理总控/权威事实清单.md`（P0 必载入口）→ 再读 `{KB_ROOT}/0、治理总控/基础常识定期更新文档.md`（事实台账）），**不得凭记忆回答**；仍未覆盖再走"缺口即停"。
+ - **不得自行确认**：无对照内容 / 无权威依据时，**必须 `AskUserQuestion` 与用户确认**；**不得自行确认（自证）后直接执行**。
+ 
+ ## 0.2 数据来源红线（外部数据隔离，红线）
+@@ -188,4 +188,5 @@
+ - 知识库文档更新后，仅检查"必读清单"中相对路径是否仍有效，路径失效时修订 `{KB_ROOT}/skill_sync_manifest.json`
+ - 可选：每次知识库大更新后跑 `python {KB_ROOT}/tools/skill_manifest_builder.py` 自动重建 manifest 的 `actual_count`，再跑 `check_skill_sync.py` 验证
+ - skill 与知识库版本同步：知识库 `_历史变更.md` 记录时，若涉及流程变化，需同步修订本 SKILL.md
+-- **修订记录**：2026-09-23 — front-matter 去硬编码（删除"约 70+ 条"，改为"规则数量以 `check_rules.list_rules()` 运行时为准"）；新增「§0.2 数据来源红线（外部数据隔离）」，对齐 `zhiping-data-export/SKILL.md §0.3` 措辞+- **修订记录**：2026-09-23 — front-matter 去硬编码（删除"约 70+ 条"，改为"规则数量以 `check_rules.list_rules()` 运行时为准"）；新增「§0.2 数据来源红线（外部数据隔离）」，对齐 `zhiping-data-export/SKILL.md §0.3` 措辞
++- **修订记录**：2026-10-09 — 审计同步统一引导示例与常识读取顺序；依据《权威事实清单》§〇及《数据提取规范》的 kb_path 引导纪律（CHG-20261009-005）。
+
+--- C:\Users\崔彦达\.agents\skills\zhiping-data-stats\SKILL.md
++++ C:\Users\崔彦达\.agents\skills\zhiping-data-stats\SKILL.md
+@@ -61,7 +61,7 @@
+ 
+ **7. 反幻觉（红线）**
+ - **缺失即声明**：底层数据 / 字段 / 底稿缺失或取不到时，**如实声明"缺失"并停下**，严禁编造、估算、或用同类值 / 默认值顶替。
+-- **常识查询**：概念 / 名词 / 口径拿不准时，**先查知识库「常识」部分**（`{KB_ROOT}/0、治理总控/基础常识定期更新文档.md`；必要时上级 `{KB_ROOT}/0、治理总控/权威事实清单.md`），**不得凭记忆回答**；仍未覆盖再走"缺口即停"。
++- **常识查询**：概念 / 名词 / 口径拿不准时，**先查知识库「常识」部分**（先读 `{KB_ROOT}/0、治理总控/权威事实清单.md`（P0 必载入口）→ 再读 `{KB_ROOT}/0、治理总控/基础常识定期更新文档.md`（事实台账）），**不得凭记忆回答**；仍未覆盖再走"缺口即停"。
+ - **不得自行确认**：无对照内容 / 无权威依据时，**必须 `AskUserQuestion` 与用户确认**；**不得自行确认（自证）后直接执行**。
+ 
+ **8. 性能红线（取数复用共享入口）**
+@@ -169,7 +169,15 @@
+ ```python
+ import importlib.util, os, sys
+ _KB = os.environ.get('ZHIPING_KB_ROOT', r'e:\AI\knowledge\cyd_knowledge\career\职业经验\数据库架构\智评理财数据库')
+-sys.path.insert(0, os.path.join(_KB, 'scripts'))
++# 通过统一模块引导，兼容从知识库以外的目录启动。
++_KB_PATH_FILE = os.path.join(_KB, 'scripts', 'kb_path.py')
++_KB_PATH_SPEC = importlib.util.spec_from_file_location('kb_path', _KB_PATH_FILE)
++if _KB_PATH_SPEC is None or _KB_PATH_SPEC.loader is None:
++    raise ImportError(f'无法加载 kb_path: {_KB_PATH_FILE}')
++_KB_PATH_MODULE = importlib.util.module_from_spec(_KB_PATH_SPEC)
++sys.modules.setdefault('kb_path', _KB_PATH_MODULE)
++_KB_PATH_SPEC.loader.exec_module(_KB_PATH_MODULE)
++import kb_path  # noqa: E402
+ 
+ from stat_pipeline import run_statistics, ensure_data_draft, DraftNotReadyError
+ from stat_sort_rules import confirm_sort_selection, apply_sort
+@@ -223,3 +231,5 @@
+ - 本 skill 内的计数以运行时注册表为准，勿手工更新（含任务分类数、主题目录数、排序维度数等）；
+ - 知识库统计逻辑文档或共享模块改名/移位后，仅检查 `skill_sync_manifest.json` 中 `zhiping-data-stats.required_docs/required_code` 相对路径是否仍有效，路径失效时修订 manifest 并重跑 `python {KB_ROOT}/tools/skill_manifest_builder.py`。
+ - **修订记录**：2026-09-23 — 新增「§0.2 数据来源红线（外部数据隔离）」与「§0.1 性能红线（取数复用共享入口）」
++
++- **修订记录**：2026-10-09 — 审计同步统一引导示例与常识读取顺序；依据《权威事实清单》§〇及《数据提取规范》的 kb_path 引导纪律（CHG-20261009-005）。

@@ -1,0 +1,673 @@
+{
+  "physical_tables": [
+    {
+      "TABLE_SCHEMA": "apidata2",
+      "TABLE_TYPE": "BASE TABLE",
+      "n": 747
+    },
+    {
+      "TABLE_SCHEMA": "apidata2",
+      "TABLE_TYPE": "VIEW",
+      "n": 4
+    },
+    {
+      "TABLE_SCHEMA": "calculation_metric",
+      "TABLE_TYPE": "BASE TABLE",
+      "n": 127
+    },
+    {
+      "TABLE_SCHEMA": "lh_dc_wealth_investment",
+      "TABLE_TYPE": "BASE TABLE",
+      "n": 985
+    },
+    {
+      "TABLE_SCHEMA": "lh_dc_wealth_investment",
+      "TABLE_TYPE": "VIEW",
+      "n": 14
+    },
+    {
+      "TABLE_SCHEMA": "lxzp_wm_disclosure_db",
+      "TABLE_TYPE": "BASE TABLE",
+      "n": 12
+    },
+    {
+      "TABLE_SCHEMA": "social_entity_database",
+      "TABLE_TYPE": "BASE TABLE",
+      "n": 7
+    }
+  ],
+  "tag_columns": [
+    {
+      "TABLE_SCHEMA": "apidata2",
+      "TABLE_NAME": "bank_licai_data_app_shelf_label_data_m",
+      "COLUMN_NAME": "shelf_label",
+      "COLUMN_COMMENT": "货架标签"
+    },
+    {
+      "TABLE_SCHEMA": "apidata2",
+      "TABLE_NAME": "bank_licai_data_app_shelf_label_data_m_last_day",
+      "COLUMN_NAME": "shelf_label",
+      "COLUMN_COMMENT": "货架标签"
+    },
+    {
+      "TABLE_SCHEMA": "apidata2",
+      "TABLE_NAME": "bank_licai_data_app_shelf_label_source",
+      "COLUMN_NAME": "main_flag",
+      "COLUMN_COMMENT": "货架标签主标识，1=是，0=否"
+    },
+    {
+      "TABLE_SCHEMA": "apidata2",
+      "TABLE_NAME": "bank_licai_data_app_shelf_label_source",
+      "COLUMN_NAME": "shelf_label_id",
+      "COLUMN_COMMENT": "货架标签id（org_id+app_name+login_type+shelf_label_mark组成的md5）"
+    },
+    {
+      "TABLE_SCHEMA": "apidata2",
+      "TABLE_NAME": "bs_product_sign",
+      "COLUMN_NAME": "bq",
+      "COLUMN_COMMENT": "标签"
+    },
+    {
+      "TABLE_SCHEMA": "apidata2",
+      "TABLE_NAME": "bs_product_tag",
+      "COLUMN_NAME": "tag_code",
+      "COLUMN_COMMENT": "产品标签"
+    },
+    {
+      "TABLE_SCHEMA": "apidata2",
+      "TABLE_NAME": "bs_product_tag_xsdm",
+      "COLUMN_NAME": "tag_code",
+      "COLUMN_COMMENT": "产品标签"
+    },
+    {
+      "TABLE_SCHEMA": "apidata2",
+      "TABLE_NAME": "lc_characteristic_label",
+      "COLUMN_NAME": "characteristics_id",
+      "COLUMN_COMMENT": "标签主键ID"
+    },
+    {
+      "TABLE_SCHEMA": "apidata2",
+      "TABLE_NAME": "lc_product_lable",
+      "COLUMN_NAME": "cxcpbx_labe",
+      "COLUMN_COMMENT": "存续期产品标签（净值表现）1:表现差 2:表现好 0:无"
+    },
+    {
+      "TABLE_SCHEMA": "apidata2",
+      "TABLE_NAME": "lc_users_crowd",
+      "COLUMN_NAME": "bq",
+      "COLUMN_COMMENT": "标签"
+    },
+    {
+      "TABLE_SCHEMA": "apidata2",
+      "TABLE_NAME": "lc_users_crowd_dict",
+      "COLUMN_NAME": "crowd_id",
+      "COLUMN_COMMENT": "标签主键ID"
+    },
+    {
+      "TABLE_SCHEMA": "apidata2",
+      "TABLE_NAME": "lc_users_crowd_main",
+      "COLUMN_NAME": "character_id",
+      "COLUMN_COMMENT": "标签id"
+    },
+    {
+      "TABLE_SCHEMA": "apidata2",
+      "TABLE_NAME": "lh_dc_wealth_app_hotsale_label",
+      "COLUMN_NAME": "product_tags_std",
+      "COLUMN_COMMENT": "标签标准值(1:主推,2:热销)"
+    },
+    {
+      "TABLE_SCHEMA": "apidata2",
+      "TABLE_NAME": "lh_dc_wealth_app_ranking_list",
+      "COLUMN_NAME": "universal_label1",
+      "COLUMN_COMMENT": "通用标签位1"
+    },
+    {
+      "TABLE_SCHEMA": "apidata2",
+      "TABLE_NAME": "lh_dc_wealth_app_ranking_list",
+      "COLUMN_NAME": "universal_label2",
+      "COLUMN_COMMENT": "通用标签位2"
+    },
+    {
+      "TABLE_SCHEMA": "apidata2",
+      "TABLE_NAME": "lh_dc_wealth_info_disclosure_source",
+      "COLUMN_NAME": "source_label",
+      "COLUMN_COMMENT": "信披渠道标签 1：APP 2: 官网 3：小程序 4：公众号 5：理财网"
+    },
+    {
+      "TABLE_SCHEMA": "apidata2",
+      "TABLE_NAME": "lh_dc_wealth_middle_app_label_highlight",
+      "COLUMN_NAME": "app_label",
+      "COLUMN_COMMENT": "展示标签"
+    },
+    {
+      "TABLE_SCHEMA": "apidata2",
+      "TABLE_NAME": "lh_dc_wealth_official_account_recommend",
+      "COLUMN_NAME": "label",
+      "COLUMN_COMMENT": "产品标签(主观判断填充)"
+    },
+    {
+      "TABLE_SCHEMA": "apidata2",
+      "TABLE_NAME": "lhzp_prod_tag",
+      "COLUMN_NAME": "id1",
+      "COLUMN_COMMENT": "标签表主键"
+    },
+    {
+      "TABLE_SCHEMA": "apidata2",
+      "TABLE_NAME": "lhzp_prod_tag",
+      "COLUMN_NAME": "prod_tag",
+      "COLUMN_COMMENT": "产品标签"
+    },
+    {
+      "TABLE_SCHEMA": "apidata2",
+      "TABLE_NAME": "pro_innovate_data",
+      "COLUMN_NAME": "lable",
+      "COLUMN_COMMENT": "标签"
+    },
+    {
+      "TABLE_SCHEMA": "apidata2",
+      "TABLE_NAME": "pro_innovate_dict",
+      "COLUMN_NAME": "bq",
+      "COLUMN_COMMENT": "标签名称"
+    },
+    {
+      "TABLE_SCHEMA": "apidata2",
+      "TABLE_NAME": "pro_innovate_lable",
+      "COLUMN_NAME": "lable_id",
+      "COLUMN_COMMENT": "标签ID"
+    },
+    {
+      "TABLE_SCHEMA": "apidata2",
+      "TABLE_NAME": "py_ffbs_bank_data_lc",
+      "COLUMN_NAME": "is_flag",
+      "COLUMN_COMMENT": "是否处理标签:0否1是"
+    },
+    {
+      "TABLE_SCHEMA": "apidata2",
+      "TABLE_NAME": "sys_dict_data",
+      "COLUMN_NAME": "dict_label",
+      "COLUMN_COMMENT": "字典标签"
+    },
+    {
+      "TABLE_SCHEMA": "apidata2",
+      "TABLE_NAME": "sys_dict_data_old_dczc",
+      "COLUMN_NAME": "dict_label",
+      "COLUMN_COMMENT": "字典标签"
+    },
+    {
+      "TABLE_SCHEMA": "apidata2",
+      "TABLE_NAME": "sys_dict_data_tmp",
+      "COLUMN_NAME": "dict_label",
+      "COLUMN_COMMENT": "字典标签"
+    },
+    {
+      "TABLE_SCHEMA": "apidata2",
+      "TABLE_NAME": "sys_info_dict_data",
+      "COLUMN_NAME": "dict_label",
+      "COLUMN_COMMENT": "字典标签"
+    },
+    {
+      "TABLE_SCHEMA": "lh_dc_wealth_investment",
+      "TABLE_NAME": "lh_dc_wealth_app_daily_product_data",
+      "COLUMN_NAME": "app_label",
+      "COLUMN_COMMENT": "产品标签"
+    },
+    {
+      "TABLE_SCHEMA": "lh_dc_wealth_investment",
+      "TABLE_NAME": "lh_dc_wealth_app_hotsale_label",
+      "COLUMN_NAME": "product_tags_std",
+      "COLUMN_COMMENT": "标签标准值(1:主推,2:热销)"
+    },
+    {
+      "TABLE_SCHEMA": "lh_dc_wealth_investment",
+      "TABLE_NAME": "lh_dc_wealth_app_product_label",
+      "COLUMN_NAME": "app_detail_label",
+      "COLUMN_COMMENT": "详情页展示标签"
+    },
+    {
+      "TABLE_SCHEMA": "lh_dc_wealth_investment",
+      "TABLE_NAME": "lh_dc_wealth_app_product_label",
+      "COLUMN_NAME": "app_label",
+      "COLUMN_COMMENT": "页面展示标签"
+    },
+    {
+      "TABLE_SCHEMA": "lh_dc_wealth_investment",
+      "TABLE_NAME": "lh_dc_wealth_app_ranking_list",
+      "COLUMN_NAME": "list_prod_label1",
+      "COLUMN_COMMENT": "榜单产品标签1(源 universal_label1)"
+    },
+    {
+      "TABLE_SCHEMA": "lh_dc_wealth_investment",
+      "TABLE_NAME": "lh_dc_wealth_app_ranking_list",
+      "COLUMN_NAME": "list_prod_label2",
+      "COLUMN_COMMENT": "榜单产品标签2(源 universal_label2)"
+    },
+    {
+      "TABLE_SCHEMA": "lh_dc_wealth_investment",
+      "TABLE_NAME": "lh_dc_wealth_app_shelf_label_data",
+      "COLUMN_NAME": "shelf_label",
+      "COLUMN_COMMENT": "货架标签"
+    },
+    {
+      "TABLE_SCHEMA": "lh_dc_wealth_investment",
+      "TABLE_NAME": "lh_dc_wealth_app_shelf_label_source",
+      "COLUMN_NAME": "main_flag",
+      "COLUMN_COMMENT": "货架标签主标识，1=是，0=否"
+    },
+    {
+      "TABLE_SCHEMA": "lh_dc_wealth_investment",
+      "TABLE_NAME": "lh_dc_wealth_app_shelf_label_source",
+      "COLUMN_NAME": "shelf_label_id",
+      "COLUMN_COMMENT": "货架标签id（org_id+app_name+login_type+shelf_label_mark组成的md5）"
+    },
+    {
+      "TABLE_SCHEMA": "lh_dc_wealth_investment",
+      "TABLE_NAME": "lh_dc_wealth_constant_dict",
+      "COLUMN_NAME": "dict_label",
+      "COLUMN_COMMENT": "字典标签"
+    },
+    {
+      "TABLE_SCHEMA": "lh_dc_wealth_investment",
+      "TABLE_NAME": "lh_dc_wealth_innovation_case",
+      "COLUMN_NAME": "innovation_type1",
+      "COLUMN_COMMENT": "创新案例一级标签"
+    },
+    {
+      "TABLE_SCHEMA": "lh_dc_wealth_investment",
+      "TABLE_NAME": "lh_dc_wealth_innovation_case",
+      "COLUMN_NAME": "innovation_type1_id",
+      "COLUMN_COMMENT": "创新案例一级标签id"
+    },
+    {
+      "TABLE_SCHEMA": "lh_dc_wealth_investment",
+      "TABLE_NAME": "lh_dc_wealth_innovation_case",
+      "COLUMN_NAME": "innovation_type2",
+      "COLUMN_COMMENT": "创新案例二级标签"
+    },
+    {
+      "TABLE_SCHEMA": "lh_dc_wealth_investment",
+      "TABLE_NAME": "lh_dc_wealth_innovation_case",
+      "COLUMN_NAME": "innovation_type2_id",
+      "COLUMN_COMMENT": "创新案例二级标签id"
+    },
+    {
+      "TABLE_SCHEMA": "lh_dc_wealth_investment",
+      "TABLE_NAME": "lh_dc_wealth_middle_app_label",
+      "COLUMN_NAME": "app_label",
+      "COLUMN_COMMENT": "展示标签"
+    },
+    {
+      "TABLE_SCHEMA": "lh_dc_wealth_investment",
+      "TABLE_NAME": "lh_dc_wealth_middle_app_label_highlight",
+      "COLUMN_NAME": "app_label",
+      "COLUMN_COMMENT": "展示标签"
+    },
+    {
+      "TABLE_SCHEMA": "lh_dc_wealth_investment",
+      "TABLE_NAME": "lh_dc_wealth_middle_seven_day_shelves",
+      "COLUMN_NAME": "shelf_label",
+      "COLUMN_COMMENT": "货架标签"
+    },
+    {
+      "TABLE_SCHEMA": "lh_dc_wealth_investment",
+      "TABLE_NAME": "lh_dc_wealth_middle_shelf_label_data",
+      "COLUMN_NAME": "shelf_label",
+      "COLUMN_COMMENT": "货架标签"
+    },
+    {
+      "TABLE_SCHEMA": "lh_dc_wealth_investment",
+      "TABLE_NAME": "lh_dc_wealth_tag_product_code",
+      "COLUMN_NAME": "tag_code",
+      "COLUMN_COMMENT": "产品标签"
+    },
+    {
+      "TABLE_SCHEMA": "lh_dc_wealth_investment",
+      "TABLE_NAME": "lh_dc_wealth_tag_sale_code",
+      "COLUMN_NAME": "tag_code",
+      "COLUMN_COMMENT": "产品标签"
+    },
+    {
+      "TABLE_SCHEMA": "lh_dc_wealth_investment",
+      "TABLE_NAME": "lh_spider_product_net_app_merge",
+      "COLUMN_NAME": "cid_cn",
+      "COLUMN_COMMENT": "数据源标签"
+    },
+    {
+      "TABLE_SCHEMA": "lh_dc_wealth_investment",
+      "TABLE_NAME": "lh_spider_product_net_merge",
+      "COLUMN_NAME": "cid_cn",
+      "COLUMN_COMMENT": "数据源标签"
+    }
+  ],
+  "tag_dict": [
+    {
+      "dict_type": "tag_code",
+      "dict_value": "1",
+      "dict_label": "混合估值法产品",
+      "dict_sort": 1
+    },
+    {
+      "dict_type": "tag_code",
+      "dict_value": "2",
+      "dict_label": "摊余成本法产品",
+      "dict_sort": 2
+    },
+    {
+      "dict_type": "tag_code",
+      "dict_value": "3",
+      "dict_label": "存款及存单产品",
+      "dict_sort": 3
+    },
+    {
+      "dict_type": "tag_code",
+      "dict_value": "4",
+      "dict_label": "目标盈产品",
+      "dict_sort": 4
+    },
+    {
+      "dict_type": "tag_code",
+      "dict_value": "5",
+      "dict_label": "可质押产品",
+      "dict_sort": 5
+    },
+    {
+      "dict_type": "tag_code",
+      "dict_value": "6",
+      "dict_label": "可定投产品",
+      "dict_sort": 6
+    },
+    {
+      "dict_type": "tag_code",
+      "dict_value": "7",
+      "dict_label": "FOF产品",
+      "dict_sort": 7
+    },
+    {
+      "dict_type": "tag_code",
+      "dict_value": "8",
+      "dict_label": "MOM产品",
+      "dict_sort": 8
+    },
+    {
+      "dict_type": "tag_code",
+      "dict_value": "9",
+      "dict_label": "ESG产品",
+      "dict_sort": 9
+    },
+    {
+      "dict_type": "tag_code",
+      "dict_value": "10",
+      "dict_label": "乡村振兴产品",
+      "dict_sort": 10
+    },
+    {
+      "dict_type": "tag_code",
+      "dict_value": "11",
+      "dict_label": "慈善理财",
+      "dict_sort": 11
+    },
+    {
+      "dict_type": "tag_code",
+      "dict_value": "12",
+      "dict_label": "测试产品",
+      "dict_sort": 12
+    },
+    {
+      "dict_type": "tag_code",
+      "dict_value": "13",
+      "dict_label": "有色金属与军工主题",
+      "dict_sort": 13
+    },
+    {
+      "dict_type": "tag_code",
+      "dict_value": "14",
+      "dict_label": "黄金+",
+      "dict_sort": 14
+    },
+    {
+      "dict_type": "tag_code_share",
+      "dict_value": "1",
+      "dict_label": "新客专属产品",
+      "dict_sort": 1
+    },
+    {
+      "dict_type": "tag_code_share",
+      "dict_value": "2",
+      "dict_label": "个人养老金产品",
+      "dict_sort": 2
+    },
+    {
+      "dict_type": "tag_code_share",
+      "dict_value": "3",
+      "dict_label": "养老产品",
+      "dict_sort": 3
+    },
+    {
+      "dict_type": "tag_code_share",
+      "dict_value": "4",
+      "dict_label": "测试产品",
+      "dict_sort": 4
+    },
+    {
+      "dict_type": "tag_code_share",
+      "dict_value": "5",
+      "dict_label": "理财夜市产品",
+      "dict_sort": 5
+    },
+    {
+      "dict_type": "tag_code_share",
+      "dict_value": "6",
+      "dict_label": "边疆专属",
+      "dict_sort": 6
+    },
+    {
+      "dict_type": "tag_code_share",
+      "dict_value": "7",
+      "dict_label": "定投产品",
+      "dict_sort": 7
+    },
+    {
+      "dict_type": "tag_code_share",
+      "dict_value": "8",
+      "dict_label": "无收益不收取管理费产品",
+      "dict_sort": 8
+    }
+  ],
+  "tag_core_fields": [
+    {
+      "TABLE_SCHEMA": "lh_dc_wealth_investment",
+      "TABLE_NAME": "lh_dc_wealth_constant_dict",
+      "COLUMN_NAME": "id",
+      "COLUMN_TYPE": "bigint(20)",
+      "COLUMN_KEY": "PRI"
+    },
+    {
+      "TABLE_SCHEMA": "lh_dc_wealth_investment",
+      "TABLE_NAME": "lh_dc_wealth_constant_dict",
+      "COLUMN_NAME": "dict_value",
+      "COLUMN_TYPE": "varchar(100)",
+      "COLUMN_KEY": "MUL"
+    },
+    {
+      "TABLE_SCHEMA": "lh_dc_wealth_investment",
+      "TABLE_NAME": "lh_dc_wealth_constant_dict",
+      "COLUMN_NAME": "parent_id",
+      "COLUMN_TYPE": "varchar(100)",
+      "COLUMN_KEY": ""
+    },
+    {
+      "TABLE_SCHEMA": "lh_dc_wealth_investment",
+      "TABLE_NAME": "lh_dc_wealth_constant_dict",
+      "COLUMN_NAME": "dict_label",
+      "COLUMN_TYPE": "varchar(100)",
+      "COLUMN_KEY": ""
+    },
+    {
+      "TABLE_SCHEMA": "lh_dc_wealth_investment",
+      "TABLE_NAME": "lh_dc_wealth_constant_dict",
+      "COLUMN_NAME": "dict_sort",
+      "COLUMN_TYPE": "int(11)",
+      "COLUMN_KEY": ""
+    },
+    {
+      "TABLE_SCHEMA": "lh_dc_wealth_investment",
+      "TABLE_NAME": "lh_dc_wealth_constant_dict",
+      "COLUMN_NAME": "dict_type",
+      "COLUMN_TYPE": "varchar(100)",
+      "COLUMN_KEY": "MUL"
+    },
+    {
+      "TABLE_SCHEMA": "lh_dc_wealth_investment",
+      "TABLE_NAME": "lh_dc_wealth_constant_dict",
+      "COLUMN_NAME": "dict_type_name",
+      "COLUMN_TYPE": "varchar(100)",
+      "COLUMN_KEY": ""
+    },
+    {
+      "TABLE_SCHEMA": "lh_dc_wealth_investment",
+      "TABLE_NAME": "lh_dc_wealth_constant_dict",
+      "COLUMN_NAME": "remark",
+      "COLUMN_TYPE": "varchar(500)",
+      "COLUMN_KEY": ""
+    },
+    {
+      "TABLE_SCHEMA": "lh_dc_wealth_investment",
+      "TABLE_NAME": "lh_dc_wealth_constant_dict",
+      "COLUMN_NAME": "valid",
+      "COLUMN_TYPE": "tinyint(4)",
+      "COLUMN_KEY": ""
+    },
+    {
+      "TABLE_SCHEMA": "lh_dc_wealth_investment",
+      "TABLE_NAME": "lh_dc_wealth_constant_dict",
+      "COLUMN_NAME": "create_time",
+      "COLUMN_TYPE": "datetime",
+      "COLUMN_KEY": ""
+    },
+    {
+      "TABLE_SCHEMA": "lh_dc_wealth_investment",
+      "TABLE_NAME": "lh_dc_wealth_constant_dict",
+      "COLUMN_NAME": "update_time",
+      "COLUMN_TYPE": "datetime",
+      "COLUMN_KEY": "MUL"
+    },
+    {
+      "TABLE_SCHEMA": "lh_dc_wealth_investment",
+      "TABLE_NAME": "lh_dc_wealth_tag_product_code",
+      "COLUMN_NAME": "id",
+      "COLUMN_TYPE": "bigint(20)",
+      "COLUMN_KEY": "PRI"
+    },
+    {
+      "TABLE_SCHEMA": "lh_dc_wealth_investment",
+      "TABLE_NAME": "lh_dc_wealth_tag_product_code",
+      "COLUMN_NAME": "product_code",
+      "COLUMN_TYPE": "varchar(64)",
+      "COLUMN_KEY": ""
+    },
+    {
+      "TABLE_SCHEMA": "lh_dc_wealth_investment",
+      "TABLE_NAME": "lh_dc_wealth_tag_product_code",
+      "COLUMN_NAME": "product_name",
+      "COLUMN_TYPE": "varchar(1000)",
+      "COLUMN_KEY": ""
+    },
+    {
+      "TABLE_SCHEMA": "lh_dc_wealth_investment",
+      "TABLE_NAME": "lh_dc_wealth_tag_product_code",
+      "COLUMN_NAME": "org_id",
+      "COLUMN_TYPE": "int(11)",
+      "COLUMN_KEY": ""
+    },
+    {
+      "TABLE_SCHEMA": "lh_dc_wealth_investment",
+      "TABLE_NAME": "lh_dc_wealth_tag_product_code",
+      "COLUMN_NAME": "tag_code",
+      "COLUMN_TYPE": "varchar(100)",
+      "COLUMN_KEY": ""
+    },
+    {
+      "TABLE_SCHEMA": "lh_dc_wealth_investment",
+      "TABLE_NAME": "lh_dc_wealth_tag_product_code",
+      "COLUMN_NAME": "valid",
+      "COLUMN_TYPE": "tinyint(4)",
+      "COLUMN_KEY": ""
+    },
+    {
+      "TABLE_SCHEMA": "lh_dc_wealth_investment",
+      "TABLE_NAME": "lh_dc_wealth_tag_product_code",
+      "COLUMN_NAME": "create_time",
+      "COLUMN_TYPE": "datetime",
+      "COLUMN_KEY": ""
+    },
+    {
+      "TABLE_SCHEMA": "lh_dc_wealth_investment",
+      "TABLE_NAME": "lh_dc_wealth_tag_product_code",
+      "COLUMN_NAME": "update_time",
+      "COLUMN_TYPE": "datetime",
+      "COLUMN_KEY": "MUL"
+    },
+    {
+      "TABLE_SCHEMA": "lh_dc_wealth_investment",
+      "TABLE_NAME": "lh_dc_wealth_tag_sale_code",
+      "COLUMN_NAME": "id",
+      "COLUMN_TYPE": "bigint(20)",
+      "COLUMN_KEY": "PRI"
+    },
+    {
+      "TABLE_SCHEMA": "lh_dc_wealth_investment",
+      "TABLE_NAME": "lh_dc_wealth_tag_sale_code",
+      "COLUMN_NAME": "sale_code",
+      "COLUMN_TYPE": "varchar(64)",
+      "COLUMN_KEY": "MUL"
+    },
+    {
+      "TABLE_SCHEMA": "lh_dc_wealth_investment",
+      "TABLE_NAME": "lh_dc_wealth_tag_sale_code",
+      "COLUMN_NAME": "product_code",
+      "COLUMN_TYPE": "varchar(64)",
+      "COLUMN_KEY": ""
+    },
+    {
+      "TABLE_SCHEMA": "lh_dc_wealth_investment",
+      "TABLE_NAME": "lh_dc_wealth_tag_sale_code",
+      "COLUMN_NAME": "product_name",
+      "COLUMN_TYPE": "varchar(1000)",
+      "COLUMN_KEY": ""
+    },
+    {
+      "TABLE_SCHEMA": "lh_dc_wealth_investment",
+      "TABLE_NAME": "lh_dc_wealth_tag_sale_code",
+      "COLUMN_NAME": "org_id",
+      "COLUMN_TYPE": "int(11)",
+      "COLUMN_KEY": ""
+    },
+    {
+      "TABLE_SCHEMA": "lh_dc_wealth_investment",
+      "TABLE_NAME": "lh_dc_wealth_tag_sale_code",
+      "COLUMN_NAME": "tag_code",
+      "COLUMN_TYPE": "varchar(100)",
+      "COLUMN_KEY": ""
+    },
+    {
+      "TABLE_SCHEMA": "lh_dc_wealth_investment",
+      "TABLE_NAME": "lh_dc_wealth_tag_sale_code",
+      "COLUMN_NAME": "valid",
+      "COLUMN_TYPE": "tinyint(4)",
+      "COLUMN_KEY": ""
+    },
+    {
+      "TABLE_SCHEMA": "lh_dc_wealth_investment",
+      "TABLE_NAME": "lh_dc_wealth_tag_sale_code",
+      "COLUMN_NAME": "create_time",
+      "COLUMN_TYPE": "datetime",
+      "COLUMN_KEY": ""
+    },
+    {
+      "TABLE_SCHEMA": "lh_dc_wealth_investment",
+      "TABLE_NAME": "lh_dc_wealth_tag_sale_code",
+      "COLUMN_NAME": "update_time",
+      "COLUMN_TYPE": "datetime",
+      "COLUMN_KEY": "MUL"
+    }
+  ]
+}

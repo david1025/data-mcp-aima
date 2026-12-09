@@ -1,0 +1,30 @@
+# 平台库由本文件创建。理财库使用客户已有的只读账号，不要把理财库密码写进镜像。
+# 启动前设置 BUSINESS_DATABASE_URL=mysql+pymysql://wealth_ro:密码@理财库主机:3306/wealth
+services:
+  platform-db:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: root-dev-only
+      MYSQL_DATABASE: wealth_mcp
+      MYSQL_USER: wealth_mcp
+      MYSQL_PASSWORD: wealth-mcp-dev-password
+    volumes:
+      - platform-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-proot-dev-only"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+  app:
+    build: .
+    environment:
+      PLATFORM_DATABASE_URL: mysql+pymysql://wealth_mcp:wealth-mcp-dev-password@platform-db:3306/wealth_mcp
+      BUSINESS_DATABASE_URL: ${BUSINESS_DATABASE_URL}
+      PUBLIC_BASE_URL: http://127.0.0.1:8080
+    ports:
+      - "8080:8080"
+    depends_on:
+      platform-db:
+        condition: service_healthy
+volumes:
+  platform-data:

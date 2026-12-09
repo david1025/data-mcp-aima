@@ -1,0 +1,38 @@
+..................................................................... [  7%]
+........................................................................ [ 14%]
+........................................................................ [ 22%]
+........................................................................ [ 30%]
+........................................................................ [ 37%]
+........................................................................ [ 45%]
+........................................................................ [ 53%]
+........................................................................ [ 60%]
+........................................................................ [ 68%]
+........................................................................ [ 76%]
+........................................................................................................................ [ 88%]
+........................................................................ [ 96%]
+.................................                                        [100%]
+============================== warnings summary ===============================
+tests/test_no_syspath_insert_in_production.py::test_no_syspath_insert_in_production_code
+  E:\AI\knowledge\cyd_knowledge\career\职业经验\数据库架构\智评理财数据库\scripts\data_extraction_utils.py:1232: DeprecationWarning: invalid escape sequence '\d'
+    """extract_numbers 的 fallback 实现（当 mydb_module 不可用时）
+
+tests/test_query_engine.py::TestEsFieldMapping::test_unknown_field
+  E:\AI\knowledge\cyd_knowledge\career\职业经验\数据库架构\智评理财数据库\scripts\es_client.py:347: DeprecationWarning: The 'body' parameter is deprecated for the 'search' API and will be removed in a future version. Instead use API parameters directly. See https://github.com/elastic/elasticsearch-py/issues/1698 for more information
+    es_result = client.search(
+
+scripts/batch/tests/test_underlying_v2_1_18.py::TestUnderlyingAssetRealTranslate::test_010_translate_raising_type_1_to_public
+  D:\下载软件\具体文档\Python\Lib\site-packages\_pytest\unraisableexception.py:67: PytestUnraisableExceptionWarning: Exception ignored in: <function CMyDb.__del__ at 0x0000013A05E676A0>
+  
+  Traceback (most recent call last):
+    File "E:\AI\knowledge\cyd_knowledge\career\职业经验\数据库架构\智评理财数据库\scripts\mydb_module.py", line 229, in __del__
+      self.condb.close()
+    File "D:\下载软件\具体文档\Python\Lib\site-packages\pymysql\connections.py", line 424, in close
+      raise err.Error("Already closed")
+  pymysql.err.Error: Already closed
+  
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+    warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+942 passed, 3 warnings, 27 subtests passed in 24.01s

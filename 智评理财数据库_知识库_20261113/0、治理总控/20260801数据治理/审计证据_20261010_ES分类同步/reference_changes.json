@@ -1,0 +1,112 @@
+{
+  "agent": "references",
+  "date": "2026-10-10",
+  "source": "1、数据库介绍/数据库字典/ES评价数据库_字段清单_业务视角.xlsx：全字段清单",
+  "modified": [
+    {
+      "path": "README.md",
+      "version": "v7.39→v7.40",
+      "change": "ES人工分类入口、运行时分类模块、原始中文后缀规则"
+    },
+    {
+      "path": "README_历史变更.md",
+      "change": "新增v7.40记录"
+    },
+    {
+      "path": "1、数据库介绍/数据库介绍总览.md",
+      "version": "v1.6→v1.7",
+      "change": "旧1505字段数量改权威清单指针"
+    },
+    {
+      "path": "1、数据库介绍/数据库介绍总览_历史变更.md",
+      "change": "新增v1.7记录"
+    },
+    {
+      "path": "2、业务数据导出/每日评价结果/每日评价结果导出底层逻辑.md",
+      "version": "v1.7.3→v1.8.0",
+      "change": "按Excel完整重建11索引业务分类表；数量动态指针；分批动态化；中文字段名与保留历史字段存在性校验说明"
+    },
+    {
+      "path": "2、业务数据导出/每日评价结果/每日评价结果导出底层逻辑_历史变更.md",
+      "change": "新增v1.8.0记录"
+    },
+    {
+      "path": "2、业务数据导出/每日评价结果/README.md",
+      "version": "v1.7.3→v1.8.0",
+      "change": "人工分类来源与运行时分类指针"
+    },
+    {
+      "path": "2、业务数据导出/每日评价结果/README_历史变更.md",
+      "change": "新增v1.8.0记录"
+    },
+    {
+      "path": "5、纵向专项索引/字段映射与翻译_纵向索引.md",
+      "version": "v1.5→v1.6",
+      "change": "Excel→生成映射来源链与原始中文字段名说明"
+    },
+    {
+      "path": "5、纵向专项索引/字段映射与翻译_纵向索引_历史变更.md",
+      "change": "新增v1.6记录"
+    },
+    {
+      "path": "MCP介绍/1、云端MCP/智评MCP介绍_v2.0.md",
+      "change": "两处16大类38小类改现行分类来源指针，保留历史定位"
+    },
+    {
+      "path": "MCP介绍/1、云端MCP/智评MCP介绍_v2.0.html",
+      "change": "同源两处分类数量说明同步"
+    },
+    {
+      "path": "MCP介绍/1、云端MCP/智评MCP介绍_v2.0_历史变更.md",
+      "change": "按日期新增分类同步记录，既有历史原样保留"
+    },
+    {
+      "path": "MCP介绍/1、云端MCP/智评MCP介绍_v3.0.md",
+      "change": "两处16大类38小类改现行分类来源指针"
+    },
+    {
+      "path": "MCP介绍/1、云端MCP/智评MCP介绍_v3.0.html",
+      "change": "同源两处分类数量说明同步"
+    },
+    {
+      "path": "MCP介绍/1、云端MCP/智评MCP介绍_v3.0_历史变更.md",
+      "change": "按日期新增分类同步记录"
+    },
+    {
+      "path": "scripts/confirmation_checklist.py",
+      "version": "v1.4→v1.4.1",
+      "change": "分类确认文案转运行时清单、动态批次；机制不变"
+    },
+    {
+      "path": "scripts/batch/task_router.py",
+      "version": "v1.2.0→v1.2.1",
+      "change": "辅助小类日志改运行时指针，大类日志使用实际len；路由机制不变"
+    },
+    {
+      "path": "scripts/confirmation_inference.py",
+      "version": "v1.1.0→v1.1.1",
+      "change": "辅助小类旧32数量注释改运行时清单指针"
+    },
+    {
+      "path": "1、数据库介绍/数据库字典/README_字典总索引.md",
+      "version": "v1.7→v1.8",
+      "change": "ES入口动态字段数指针、业务小类汇总、人工权威Excel与历史字段/current mapping口径区分"
+    },
+    {
+      "path": "1、数据库介绍/数据库字典/README_字典总索引_历史变更.md",
+      "change": "新增v1.8记录"
+    }
+  ],
+  "new_task_records": [
+    "es_refresh_work/update_reference_docs.py",
+    "es_refresh_work/update_mcp_references.py"
+  ],
+  "verification": {
+    "classification_table": "11索引分类表逐行精确匹配最新Excel原值，分类数量不自行推导",
+    "example_field": "1y_annualizedReturn_peerSameTerm_beatRate归同类同期限收益击败，与Excel一致；旧6字段改动态数量",
+    "references_exist": true,
+    "compile": "python -m py_compile scripts/batch/task_router.py scripts/confirmation_inference.py scripts/confirmation_checklist.py：退出码0",
+    "historical_snapshots": "旧历史登记与PDF发布快照原样保留"
+  },
+  "history_registration": "三份脚本文案版本修改由主代理统一登记scripts/README_历史变更.md和总CHG"
+}

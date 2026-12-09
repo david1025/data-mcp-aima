@@ -1,0 +1,73 @@
+{
+  "_说明": "通用查询导出引擎配置模板 - 参考此文件创建自定义查询配置",
+
+  "data_source": {
+    "type": "mysql",
+    "_type说明": "数据源类型：mysql 或 es",
+
+    "db_name": "基础数据库",
+    "_db_name说明": "MySQL 数据库名（见数据提取规范.md 数据源总览），ES 查询时不需要",
+
+    "table": "lh_dc_wealth_product",
+    "_table说明": "MySQL 表名（必须是数据字典中已登记的表）",
+
+    "es_category": "main",
+    "_es_category说明": "ES 索引类别（type=es 时必填）：main/performance/score/drawdown_detail/peer/fee/manager/prediction/asset/trade/field_mapping",
+
+    "key_type": "product_id",
+    "_key_type说明": "主键类型：product_id / sub_id / product_code / org_id / subId / productId（ES）",
+
+    "key_values": [],
+    "_key_values说明": "主键值列表（空数组表示全表查询，ES 查询时必填）"
+  },
+
+  "fields": [
+    {"en_name": "product_id", "alias": "产品ID"},
+    {"en_name": "product_name", "alias": "产品名称"},
+    {"en_name": "is_multi_share", "alias": "是否多份额"}
+  ],
+  "_fields说明": "字段配置列表。空数组或省略表示查询全部字段。alias 为输出列别名",
+
+  "field_mapping": {
+    "product_id": "产品ID",
+    "product_name": "产品名称",
+    "is_multi_share": "是否多份额"
+  },
+  "_field_mapping说明": "字段映射规则（英文名 -> 中文别名）。省略时自动使用数据字典中的中文注释",
+
+  "filters": {
+    "where": "valid = 1",
+    "_where说明": "WHERE 条件（SQL 语法），不含 WHERE 关键字",
+
+    "date_field": "actual_start_date",
+    "_date_field说明": "日期筛选字段名",
+
+    "date_range": ["2026-01-01", "2026-06-30"],
+    "_date_range说明": "日期范围 [起始, 结束]",
+
+    "survival_type": "point",
+    "_survival_type说明": "存续类型：point（时间点存续，date_range[0]为时点）/ range（时间段存续），见规范 20",
+
+    "dict_labels": [
+      {"field": "internal_rating", "dict_type": "internal_rating"},
+      {"field": "raising_type", "dict_type": "raising_type"}
+    ],
+    "_dict_labels说明": "字典翻译配置，将 tinyint 字典字段转为中文 dict_label（规范 6）",
+
+    "yes_no_fields": ["is_initial", "is_multi_share"],
+    "_yes_no_fields说明": "布尔值转是/否的字段列表（规范 7），字段名以 is_ 或 has_ 开头"
+  },
+
+  "export": {
+    "format": "excel",
+    "_format说明": "导出格式：excel / csv / json",
+
+    "output_dir": "./exports/universal",
+    "_output_dir说明": "输出目录",
+
+    "filename_prefix": "查询结果",
+    "_filename_prefix说明": "输出文件名前缀（自动追加时间戳）",
+
+    "include_raw": true
+  }
+}

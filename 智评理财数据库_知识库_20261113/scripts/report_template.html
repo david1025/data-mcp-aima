@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{TITLE}} · {{PRODUCT_NAME}}</title>
+<style>
+  /* ===== 智评 · 产品评价报告（C端暖调 · 响应式）=====
+     暖米白底 + 暖陶杏主色；中国金融语义：红=涨/正收益，绿=跌/风险
+     单文件自包含，无外部资源，电脑多栏 / 手机单栏 */
+  :root{
+    --ink:#2C261E; --ink-soft:#6B6154; --muted:#9C9284;
+    --bg:#FBF6EE; --card:#FFFFFF; --line:#EBE0D1;
+    --brand:#E1732F; --brand-hover:#C9601F; --brand-2:#A34F1B;
+    --brand-soft:#FBEADF; --brand-softer:#FDF3EA;
+    --up:#E5473A; --up-deep:#C7332C; --up-soft:#FDECEB;
+    --down:#0FA86A; --down-deep:#0B8A55; --down-soft:#E7F6EF;
+    --peer:#E8A33D; --peer-soft:#FDF3E3;
+    --info:#4C6FE0; --info-soft:#EBEFFB;
+    --r-sm:8px; --r-md:12px; --r-lg:16px; --r-full:9999px;
+    --shadow-card:0 8px 24px rgba(92,72,46,.05);
+    --shadow-soft:0 2px 10px rgba(92,72,46,.05);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;color:var(--ink);line-height:1.65;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","HarmonyOS Sans SC","Microsoft YaHei",sans-serif;
+    -webkit-font-smoothing:antialiased;background:var(--bg);
+  }
+  .wrap{max-width:1120px;margin:0 auto;padding:26px 22px 48px}
+  .num{font-variant-numeric:tabular-nums}
+
+  /* 顶部章节快捷导航 */
+  .toc{position:sticky;top:12px;z-index:30;display:flex;gap:6px;flex-wrap:wrap;
+    background:rgba(255,255,255,.78);backdrop-filter:blur(10px);
+    border:1px solid var(--line);border-radius:var(--r-lg);padding:8px 10px;margin-bottom:18px;
+    box-shadow:var(--shadow-soft)}
+  .toc a{font-size:12.5px;color:var(--ink-soft);padding:5px 13px;border-radius:var(--r-full);text-decoration:none;transition:.2s;white-space:nowrap}
+  .toc a:hover{background:var(--brand-soft);color:var(--brand-2)}
+
+  /* 封面 Hero */
+  .cover{position:relative;overflow:hidden;border-radius:var(--r-lg);color:#fff;padding:34px 32px 28px;
+    background:linear-gradient(135deg,#F08A4B 0%,#E1732F 55%,#C9601F 100%);box-shadow:0 18px 40px rgba(199,96,31,.28)}
+  .cover::before{content:'';position:absolute;right:-70px;top:-70px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.24),transparent 65%)}
+  .cover::after{content:'';position:absolute;right:60px;bottom:-110px;width:300px;height:300px;border-radius:50%;border:1px solid rgba(255,255,255,.20)}
+  .cover .badge{display:inline-block;background:rgba(255,255,255,.20);border:1px solid rgba(255,255,255,.34);border-radius:var(--r-full);padding:4px 14px;font-size:12.5px;margin-bottom:14px}
+  .cover h1{margin:0 0 8px;font-size:28px;font-weight:800;letter-spacing:-.01em;position:relative;z-index:2}
+  .cover .sub{font-size:14.5px;opacity:.94;position:relative;z-index:2}
+  .cover .meta{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:15px;font-size:13px;position:relative;z-index:2}
+  .cover .meta span{display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);border-radius:var(--r-full);padding:5px 12px}
+  .cover .meta b{font-weight:700}
+  .cover .caliber{margin-top:16px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.30);border-radius:var(--r-md);padding:11px 14px;font-size:12.5px;position:relative;z-index:2}
+  .summary{position:relative;background:linear-gradient(180deg,#FFFFFF,#FDF6EF);border:1px solid var(--line);border-left:4px solid var(--brand);border-radius:var(--r-lg);padding:16px 18px;margin:18px 0;font-size:14.5px;box-shadow:var(--shadow-soft)}
+
+  /* 章节 */
+  section{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:22px 24px;margin:18px 0;box-shadow:var(--shadow-card);scroll-margin-top:70px}
+  h2{display:flex;align-items:center;gap:11px;font-size:19px;font-weight:800;color:var(--ink);margin:0 0 14px}
+  h2::before{content:'';flex:0 0 auto;width:7px;height:22px;border-radius:5px;background:linear-gradient(135deg,#F08A4B,#C9601F)}
+  .section-sub{font-size:12.5px;color:var(--muted);margin-bottom:14px;display:flex;align-items:center;gap:7px}
+  .section-sub::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--brand);opacity:.65}
+
+  /* 表格 */
+  table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px;min-width:520px}
+  table thead th{background:#FBF1E8;color:var(--brand-2);font-weight:700;padding:10px 12px;text-align:left;font-size:12px;letter-spacing:.3px;border-bottom:1px solid var(--line)}
+  table tbody td,table tbody th{padding:10px 12px;border-bottom:1px solid var(--line)}
+  table tbody tr:nth-child(even){background:#FDF9F4}
+  table tbody tr:hover{background:#FAF2E9}
+  table tbody th{font-weight:600;color:var(--brand-2);white-space:nowrap}
+  td.col-up{color:var(--up-deep);font-weight:700}
+  td.col-down{color:var(--down-deep);font-weight:700}
+  td.col-peer{color:#B57718}
+  /* 击败阈值着色：>50 红(胜/正)，<50 绿(弱) */
+  .hl-beat-up{color:var(--up);font-weight:700}
+  .hl-beat-down{color:var(--down);font-weight:700}
+  /* 评分卡击败数值 */
+  .beat-row .beat-text{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+  /* 基础信息表统一左对齐（覆盖 .num 右对齐） */
+  .grid2 table td,.grid2 table th{text-align:left}
+  .grid2 table td.num,.grid2 table th.num{text-align:left}
+
+  /* 评分卡 */
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:16px 0}
+  .score-card{position:relative;text-align:center;border:1px solid var(--line);border-radius:var(--r-lg);padding:22px 16px 16px;background:linear-gradient(180deg,#FEFAEE,#FFFFFF);overflow:hidden;box-shadow:var(--shadow-soft);transition:transform .25s ease,box-shadow .25s ease}
+  .score-card:hover{transform:translateY(-3px);box-shadow:0 12px 26px rgba(92,72,46,.10)}
+  .score-card::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,#F08A4B,#C9601F)}
+  .score-card.t-return::before{background:linear-gradient(90deg,#E5473A,#C7332C)}
+  .score-card.t-risk::before{background:linear-gradient(90deg,#0FA86A,#0B8A55)}
+  .score-card.t-comp::before{background:linear-gradient(90deg,#F08A4B,#C9601F)}
+  .score-card .score{font-size:42px;font-weight:800;color:#A34F1B;font-variant-numeric:tabular-nums;letter-spacing:-.5px;line-height:1.05}
+  .score-card.t-return .score{color:var(--up-deep)}
+  .score-card.t-risk .score{color:var(--down-deep)}
+  .score-card .label{font-size:13px;color:var(--ink-soft);margin:6px 0 8px;font-weight:600}
+  .tier{display:inline-block;margin:2px 3px;padding:3px 11px;border-radius:var(--r-full);font-size:12px;border:1px solid var(--brand-soft);color:var(--brand-2);background:var(--brand-softer)}
+  .tier.code{background:var(--brand);color:#fff;border-color:var(--brand);font-weight:700;box-shadow:0 2px 8px rgba(225,115,47,.34)}
+  .beat-row{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:10px}
+  .score-conclusion{background:var(--brand-softer);border-left:4px solid var(--brand);border-radius:var(--r-md);padding:11px 14px;margin:8px 0 14px;font-size:13.5px;font-weight:600;color:var(--brand-2)}
+  .caliber-note{color:var(--muted);font-size:12px;margin-top:14px;line-height:1.6;border-top:1px dashed var(--line);padding-top:9px}
+
+  /* 小指标 / 标签 */
+  .sub-items{display:flex;flex-wrap:wrap;gap:9px 12px;margin-top:12px}
+  .sub-item{background:var(--brand-softer);border:1px solid var(--brand-soft);border-radius:var(--r-md);padding:5px 11px;font-size:12.5px;color:var(--ink-soft)}
+  .sub-item b{color:var(--brand-2)}
+  .chart-holder{border:1px solid var(--line);border-radius:var(--r-md);padding:12px;background:#FDFAF6;margin-top:12px;overflow-x:auto}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .muted{color:var(--muted)}
+  .empty{color:var(--muted);font-size:13px;padding:18px;text-align:center}
+  .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+  .tag{background:var(--brand-softer);border:1px solid var(--brand-soft);border-radius:var(--r-full);padding:5px 12px;font-size:12.5px;color:var(--ink-soft)}
+  .tag.good{border-left:3px solid var(--up);color:#B32A20}
+  .tag.bad{border-left:3px solid var(--down);color:#0B7A4C}
+  .disclaimer{color:var(--muted);font-size:12px;border-top:1px solid var(--line);margin-top:14px;padding-top:10px}
+  footer{text-align:center;color:var(--muted);font-size:12px;padding:24px 0 8px}
+
+  /* 入场动效 */
+  .reveal{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s ease}
+  .reveal.in{opacity:1;transform:none}
+
+  /* 移动端 */
+  @media (max-width:720px){
+    .wrap{padding:16px 12px 36px}
+    .toc{display:none}
+    .cover h1{font-size:22px}
+    .cover{padding:24px 20px}
+    .cards{grid-template-columns:1fr}
+    .grid2{grid-template-columns:1fr}
+    .chart-holder svg{width:100%;height:auto}
+    section{padding:16px 16px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="toc">
+    <a href="#s1">产品概览</a><a href="#s2">综合评价</a><a href="#s3">收益表现</a>
+    <a href="#s4">风险表现</a><a href="#s5">净值走势</a><a href="#s6">结论</a>
+  </nav>
+
+  <div class="cover">
+    <span class="badge">智评 · 产品评价</span>
+    <h1>{{TITLE}}</h1>
+    <div class="sub">{{SUBTITLE}}</div>
+    <div class="meta">{{PRODUCT_INFO}}</div>
+    <div class="caliber">{{CALIBER_TIP}}</div>
+  </div>
+  <div class="summary">{{SUMMARY}}</div>
+
+  <section id="s1" class="reveal"><h2>一、产品概览</h2>{{OVERVIEW}}</section>
+  <section id="s2" class="reveal"><h2>二、综合评价</h2>{{COMPREHENSIVE}}</section>
+  <section id="s3" class="reveal"><h2>三、收益表现</h2>{{RETURN}}</section>
+  <section id="s4" class="reveal"><h2>四、风险表现</h2>{{RISK}}</section>
+  <section id="s5" class="reveal"><h2>五、份额净值走势（成立以来）</h2>{{NAV}}</section>
+  <section id="s6" class="reveal"><h2>六、结论与评价摘要</h2>{{CONCLUSION}}</section>
+
+  <footer>智评·产品评价报告 · 数据来源：联合智评理财数据库 · 生成时间 {{GENERATED_AT}}</footer>
+</div>
+<script>
+(function(){
+  // 评分数字滚动
+  var els=document.querySelectorAll('[data-count]');
+  els.forEach(function(el){
+    var target=parseFloat(el.getAttribute('data-count'));
+    if(isNaN(target))return;
+    var dur=900,t0=null;
+    function step(ts){if(!t0)t0=ts;var p=Math.min((ts-t0)/dur,1);var e=1-Math.pow(1-p,3);
+      el.textContent=(target*e).toFixed(el.getAttribute('data-dec')||2);if(p<1)requestAnimationFrame(step);}
+    requestAnimationFrame(step);
+  });
+  // 章节入场
+  var io=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target);}});},{threshold:.08});
+  document.querySelectorAll('.reveal').forEach(function(el){io.observe(el);});
+})();
+</script>
+</body>
+</html>
