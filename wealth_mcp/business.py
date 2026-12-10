@@ -17,6 +17,12 @@ def business_engine(url: str, *, dialect_kind: str = "", databases: tuple[str, .
     engine = create_engine(url, connect_args=connect_args, pool_pre_ping=True)
     tag_business_engine(engine, url, dialect_kind, databases)
 
+    if dialect_kind == "doris":
+        @event.listens_for(engine, "before_cursor_execute")
+        def require_select(_connection, _cursor, statement, _parameters, _context, _executemany):
+            if not statement.lstrip().upper().startswith(("SELECT ", "SELECT\n")):
+                raise RuntimeError("Doris 业务连接仅允许 SELECT 查询")
+
     @event.listens_for(engine, "connect")
     def readonly(dbapi_connection, _record):
         cursor = dbapi_connection.cursor()

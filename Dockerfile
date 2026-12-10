@@ -10,6 +10,7 @@ WORKDIR /app
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 COPY pyproject.toml README.md ./
 COPY wealth_mcp ./wealth_mcp
+COPY deploy/init_platform.py ./deploy/init_platform.py
 RUN pip install --no-cache-dir -i https://pypi.tuna.tsinghua.edu.cn/simple --timeout 180 .
 COPY --from=web /web/dist ./web/dist
 EXPOSE 8080

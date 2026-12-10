@@ -15,11 +15,12 @@ from . import db
 from .clock import utcnow
 from .errors import ServiceError
 from .models import AdminAccount, AdminSession, AuditEvent, CallerToken, ExportJob
+from .portfolio import PortfolioQuery, TOOL as PORTFOLIO_TOOL, TOOL_NAME as PORTFOLIO_TOOL_NAME, query_portfolio
 from .reports import REPORT_META
 from .security import hash_password, new_csrf, new_token, token_digest, verify_password
 from .service import (
     AppState, audit, authenticate_caller, caller_view, execute, import_dictionary, issue_token, licensed_packages,
-    licensed_tables, open_export, overview, publish_draft, run_probe, source_view, sync_draft,
+    licensed_tables, open_export, overview, publish_draft, require_generic_query, run_probe, source_view, sync_draft,
 )
 from .settings import Settings
 
@@ -142,7 +143,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             expires_at=now + timedelta(hours=SESSION_HOURS),
         ))
         audit(session, "admin", account.username, "session.login", "ok", {})
-        response.set_cookie(COOKIE, raw, httponly=True, samesite="lax", max_age=SESSION_HOURS * 3600, path="/")
+        response.set_cookie(
+            COOKIE, raw, httponly=True, samesite="lax", max_age=SESSION_HOURS * 3600, path="/",
+            secure=settings.public_base_url.startswith("https://"),
+        )
         return {"username": account.username, "display_name": account.display_name, "role": account.role,
                 "must_change_password": account.must_change_password, "csrf_token": csrf}
 
@@ -470,7 +474,7 @@ def _mcp_message(state: AppState, session: Session, caller: CallerToken, message
             "protocolVersion": "2025-03-26",
             "capabilities": {"tools": {"listChanged": False}, "prompts": {"listChanged": False}},
             "serverInfo": {"name": "wealth-mcp", "version": "0.1.0"},
-            "instructions": "先用 search_catalog 按业务词找字段，用 describe_dataset 确认粒度，再用 query_dataset 取数或 export_result 导出。客户清单用 resolve_products。净值、收益率也可以用原有快捷工具。产品画像和候选对比用 run_dashboard。爱玛持仓、周报和月报用 query_aima_*，读的是已经算好的宽表，不要再年化。机构简称用 resolve_channel_abbreviation。返回 need_confirmation 时先问用户，不要自行选择。数字以 summary 为准，查明细不等于可以求和。",
+            "instructions": "先用 search_catalog 按业务词找字段，用 describe_dataset 确认粒度，再用 query_dataset 取数或 export_result 导出。客户清单用 resolve_products。净值、收益率也可以用原有快捷工具。产品画像和候选对比用 run_dashboard。问爱玛公司当前理财用 query_aima_portfolio，按返回的正式持仓或台账口径说明。爱玛持仓明细、周报和月报用 query_aima_*，读的是已经算好的宽表，不要再年化。机构简称用 resolve_channel_abbreviation。返回 need_confirmation 时先问用户，不要自行选择。数字以 summary 为准，查明细不等于可以求和。",
         })
     if method == "tools/list":
         return _rpc(request_id, {"tools": _visible_tools(caller_payload, licensed_packages(state))})
@@ -488,6 +492,8 @@ def _mcp_message(state: AppState, session: Session, caller: CallerToken, message
         name = params.get("name")
         arguments = params.get("arguments") or {}
         try:
+            if state.settings.require_license:
+                licensed_tables(state)
             if name == "list_catalog":
                 text = _dump(_catalog_for_caller(state, session, caller_payload))
             elif name == "describe_table":
@@ -512,6 +518,15 @@ def _mcp_message(state: AppState, session: Session, caller: CallerToken, message
                 text = _dump(execute(state, session, caller_payload, arguments, actor_type="caller", preview=False))
             elif name in _METRIC_TOOLS:
                 text = _dump(_query_metric(state, session, caller_payload, _METRIC_TOOLS[name], arguments))
+            elif name == PORTFOLIO_TOOL_NAME:
+                require_generic_query(caller_payload)
+                if "customer" not in licensed_packages(state):
+                    raise ServiceError("report_not_purchased", "爱玛持仓概况尚未接入", 403)
+                try:
+                    portfolio_request = PortfolioQuery.model_validate(arguments)
+                except ValidationError as exc:
+                    raise ServiceError("need_parameter", "请检查持仓概况的日期、场景或排除名单。") from exc
+                text = _dump(query_portfolio(state.business, portfolio_request, licensed_tables(state)))
             elif name in _aima_tool_names():
                 text = _dump(_query_aima(state, name, arguments))
             elif name == "resolve_channel_abbreviation":
@@ -621,6 +636,7 @@ def _tools() -> list[dict]:
         {"name": "query_disclosed_return", "description": "按产品 ID 或份额 ID 读取库内披露的近一个月年化，不从净值重算。", "inputSchema": {"type": "object", "properties": {**identifiers, "as_of": {"type": "string", "description": "计算日 YYYY-MM-DD"}}}},
         {"name": "query_nav_return", "description": "按产品 ID 或份额 ID，用累计净值和期初单位净值计算区间收益。", "inputSchema": {"type": "object", "properties": {**identifiers, **dates}}},
         {"name": "export_status", "description": "查看某次导出是否可下载。", "inputSchema": {"type": "object", "properties": {"export_id": {"type": "string"}}, "required": ["export_id"]}},
+        PORTFOLIO_TOOL,
         *_aima_schemas(),
     ]
 
@@ -796,7 +812,7 @@ def _dump(payload) -> str:
     return json.dumps(payload, ensure_ascii=False, default=json_value)
 
 
-_GENERIC_TOOLS = {"query_dataset", "export_result", "summarize_dataset", "run_dashboard"}
+_GENERIC_TOOLS = {"query_dataset", "export_result", "summarize_dataset", "run_dashboard", PORTFOLIO_TOOL_NAME}
 
 
 def _aima_schemas() -> list[dict]:
@@ -810,12 +826,16 @@ def _aima_tool_names() -> frozenset[str]:
 
 
 def _query_aima(state: AppState, name: str, arguments: dict) -> dict:
-    from .aima_tools import query_aima_tool
+    from .aima_tools import TOOL_BY_NAME, query_aima_tool
+    if state.settings.require_license and TOOL_BY_NAME[name]["table"] not in licensed_tables(state):
+        raise ServiceError("report_not_purchased", "这张数据表不在客户授权范围内", 403)
     return query_aima_tool(state.business, name, arguments, licensed_packages(state))
 
 
 def _resolve_channel(state: AppState, arguments: dict) -> dict:
     from .aima_tools import resolve_channel_abbreviation
+    if state.settings.require_license and "lh_dc_wealth_org" not in licensed_tables(state):
+        raise ServiceError("report_not_purchased", "机构维表不在客户授权范围内", 403)
     return resolve_channel_abbreviation(state.business, arguments)
 
 
@@ -825,7 +845,7 @@ def _visible_tools(caller: dict, packages: set[str] | None = None) -> list[dict]
     if allowed and "query_dataset" not in allowed:
         tools = [item for item in tools if item["name"] not in _GENERIC_TOOLS]
     if packages is not None and "customer" not in packages:
-        hidden = _aima_tool_names()
+        hidden = _aima_tool_names() | {PORTFOLIO_TOOL_NAME}
         tools = [item for item in tools if item["name"] not in hidden]
     return tools
 

@@ -14,7 +14,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session, sessionmaker
 
 from .business import business_engine, inspect_schema, probe
-from .databases import assert_separate, verify_business_readonly
+from .databases import assert_separate
 from .catalog import (
     default_bindings, enabled_rules, include_in_published, inherit_templates, merge_inspection, parse_catalog,
     prepare_dictionary, publish_errors,
@@ -26,7 +26,7 @@ from .license import LicenseDocument, LicenseError, load_license
 from .models import AuditEvent, CallerToken, CatalogHead, ExportJob
 from .reports import PREVIEW_LIMIT, ReportRequest, report_catalog, run_report
 from .security import download_valid, new_token, sign_download, token_digest
-from .settings import Settings
+from .settings import Settings, SettingsError
 from . import db
 
 
@@ -34,23 +34,25 @@ class AppState:
     def __init__(self, settings: Settings):
         self.settings = settings
         assert_separate(settings.platform_url, settings.business_url)
+        self.license_error = ""
+        self.license: LicenseDocument | None = self._read_license()
+        if settings.require_license and self.license is None:
+            raise SettingsError(f"部署需要有效的客户许可。{self.license_error}")
         self.sessions = db.init_platform(settings)
         self.business: Engine = business_engine(
             settings.business_url,
             dialect_kind=settings.business_dialect,
             databases=settings.business_databases,
         )
-        verify_business_readonly(self.business)
-        self.license_error = ""
-        self.license: LicenseDocument | None = self._read_license()
 
     def _read_license(self) -> LicenseDocument | None:
-        if not self.settings.license_file.exists() or not self.settings.license_public_key.exists():
-            return None
         try:
-            return load_license(self.settings.license_file, self.settings.license_public_key, today=today())
-        except LicenseError:
+            document = load_license(self.settings.license_file, self.settings.license_public_key, today=today())
+        except (LicenseError, ValueError) as exc:
+            self.license_error = str(exc) if isinstance(exc, LicenseError) else "许可公钥格式无效"
             return None
+        self.license_error = ""
+        return document
 
     def reload_license(self) -> None:
         self.license = self._read_license()
@@ -70,6 +72,8 @@ def published(session: Session):
 
 
 def licensed_tables(state: AppState) -> set[str] | None:
+    if state.settings.require_license and (state.license is None or state.license.expires_on < today()):
+        raise ServiceError("license_unavailable", "客户数据许可不可用或已过期", 403)
     if state.license is None:
         return None
     return set(state.license.tables)
@@ -77,6 +81,8 @@ def licensed_tables(state: AppState) -> set[str] | None:
 
 def licensed_packages(state: AppState) -> set[str]:
     from .license import PACKAGES
+    if state.settings.require_license and (state.license is None or state.license.expires_on < today()):
+        raise ServiceError("license_unavailable", "客户数据许可不可用或已过期", 403)
     if state.license is None:
         return set(PACKAGES)
     return set(state.license.packages)

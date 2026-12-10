@@ -3,6 +3,7 @@ from sqlalchemy import create_engine, text
 
 from wealth_mcp.aima_tools import TOOL_BY_NAME, compile_aima_query, query_aima_tool, resolve_channel_abbreviation
 from wealth_mcp.errors import ServiceError
+from wealth_mcp.portfolio import PortfolioQuery, query_portfolio
 from wealth_mcp.settings import SettingsError, _business_source
 from wealth_mcp.sources import DEFAULT_DATABASE_NAMES, engine_meta, qualified_table
 
@@ -102,6 +103,63 @@ def test_weekly_rows_come_from_the_table():
         query_aima_tool(engine, "query_aima_weekly_report", {
             "client_id": "aima", "scenario_code": "0", "stat_date": "2026-12-07",
         }, packages=set())
+
+
+def test_portfolio_separates_formal_snapshots_and_register_review():
+    engine = create_engine("sqlite://")
+    engine_meta(engine).update(business_dialect="doris", databases=["cdm", "ods_funds_test"])
+    with engine.begin() as connection:
+        connection.execute(text("ATTACH DATABASE ':memory:' AS cdm"))
+        connection.execute(text("ATTACH DATABASE ':memory:' AS ods_funds_test"))
+        connection.execute(text("""
+            CREATE TABLE cdm.cdm_fin_aima_position_daily (
+                id INT, valid INT, is_test INT, client_id TEXT, stat_date TEXT, scenario_code TEXT,
+                sale_product_id TEXT, principal_amount NUMERIC, market_value_cny NUMERIC, holding_income NUMERIC,
+                applied_nav_date TEXT, sale_org TEXT, aima_product_name TEXT, expected_maturity_date TEXT)
+        """))
+        connection.execute(text("""
+            INSERT INTO cdm.cdm_fin_aima_position_daily VALUES
+            (1, 1, 1, 'AIMA', '2026-12-09', 'test', 'P1', 900, 900, 0, NULL, '银行', '测试产品', NULL)
+        """))
+        connection.execute(text("""
+            CREATE TABLE ods_funds_test.am_invest_apply_register (
+                id INT, status INT, mark INT, currency_name TEXT, unit_name TEXT, product_name TEXT,
+                bank_name TEXT, amount NUMERIC, sy_amount NUMERIC, plan_end_time TEXT, remark TEXT, update_time INT)
+        """))
+        connection.execute(text("""
+            INSERT INTO ods_funds_test.am_invest_apply_register VALUES
+            (1, 5, 1, '人民币', '主体', '同名产品', '银行', 100, 100, '2026-12-01', '我真的是测试的数据', NULL),
+            (2, 5, 1, '人民币', '主体', '同名产品', '银行', 200, 200, '2026-12-01', NULL, NULL),
+            (3, 5, 1, '美元', '主体', '其他产品', '银行', 300, 300, '2026-12-20', NULL, NULL),
+            (4, 1, 1, '人民币', '主体', '未复核产品', '银行', 900, 900, '2026-12-01', NULL, NULL)
+        """))
+
+    request = PortfolioQuery(as_of="2026-12-10")
+    missing = query_portfolio(engine, request, None)
+    assert missing["status"] == "no_formal_positions"
+    assert missing["market_value"] is None
+    review = missing["register_review"]
+    assert review["explicit_test_count"] == 1
+    amounts = {row["currency"]: row for row in review["by_currency"]}
+    assert amounts["人民币"]["remaining_amount"] == amounts["人民币"]["overdue_amount"] == 200
+    assert amounts["美元"]["upcoming_amount"] == 300
+    assert [row["record_id"] for row in review["overdue_preview"]] == [2]
+    confirmed = PortfolioQuery(as_of="2026-12-10", exclude_product_names=["同名产品"])
+    assert [r["currency"] for r in query_portfolio(engine, confirmed, None)["register_review"]["by_currency"]] == ["美元"]
+
+    with engine.begin() as connection:
+        connection.execute(text("""
+            INSERT INTO cdm.cdm_fin_aima_position_daily VALUES
+            (2, 1, 0, 'AIMA', '2026-12-07', 'formal', 'P1', 200, 201, 1, '2026-12-06', '银行', '正式产品', '2026-12-20'),
+            (3, 1, 0, 'AIMA', '2026-12-07', 'formal', 'P1', 150, NULL, NULL, NULL, '银行', '正式产品', NULL)
+        """))
+    formal = query_portfolio(engine, request, None)
+    assert formal["position_date"] == "2026-12-07"
+    assert formal["product_count"] == 1
+    assert formal["principal_amount"] == 350
+    assert formal["market_value"] is None
+    assert formal["holding_income"] is None
+    assert formal["register_review"] is None
 
 
 def test_channel_abbreviation_follows_unique_name_then_unique_short_name():

@@ -278,22 +278,17 @@ def resolve_channel_abbreviation(engine: Engine, arguments: dict) -> dict:
         raise ServiceError("need_parameter", "请提供销售机构名称", 422)
     table_sql = qualified_table(engine, "lh_dc_wealth_org", ZHIPING_DATABASE)
     statement = f"""
-        WITH org_candidates AS (
+        SELECT CASE WHEN COUNT(*) = 1 THEN MAX(id) END AS sale_org_id,
+               CASE WHEN COUNT(*) = 1 THEN NULLIF(TRIM(MAX(org_abbreviation)), '') END AS channel_code_abbreviation
+        FROM (
             SELECT DISTINCT id, org_abbreviation,
-                   CASE WHEN org_name = TRIM(:channel_code) THEN 1 ELSE 2 END AS priority
+                   DENSE_RANK() OVER (ORDER BY CASE WHEN org_name = TRIM(:channel_code) THEN 1 ELSE 2 END) AS priority
             FROM {table_sql}
             WHERE valid = 1
               AND NULLIF(TRIM(:channel_code), '') IS NOT NULL
               AND (org_name = TRIM(:channel_code) OR org_abbreviation = TRIM(:channel_code))
-        ),
-        preferred AS (
-            SELECT id, org_abbreviation
-            FROM org_candidates
-            WHERE priority = (SELECT MIN(priority) FROM org_candidates)
-        )
-        SELECT CASE WHEN COUNT(*) = 1 THEN MAX(id) END AS sale_org_id,
-               CASE WHEN COUNT(*) = 1 THEN NULLIF(TRIM(MAX(org_abbreviation)), '') END AS channel_code_abbreviation
-        FROM preferred
+        ) AS candidates
+        WHERE priority = 1
     """
     with read_connection(engine) as connection:
         row = connection.execute(text(statement), {"channel_code": channel_code}).one()

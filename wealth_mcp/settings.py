@@ -47,6 +47,7 @@ class Settings:
     data_dir: Path
     business_dialect: str = ""
     business_databases: tuple[str, ...] = ()
+    require_license: bool = False
 
     @classmethod
     def from_env(cls, root: Path | None = None) -> "Settings":
@@ -84,6 +85,7 @@ class Settings:
             data_dir=data,
             business_dialect=business_dialect,
             business_databases=business_databases,
+            require_license=os.environ.get("WEALTH_REQUIRE_LICENSE") == "1",
         )
 
 
