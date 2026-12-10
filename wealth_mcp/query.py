@@ -12,7 +12,19 @@ from sqlalchemy.engine import Engine
 
 from .business import dialect_name, read_connection
 from .catalog import YEAR_ONE, CatalogBody, quote_ident
+from .sources import qualified_table
+from .clarify import (
+    apply_fee_source,
+    apply_share_choice,
+    choice_ok,
+    fee_column,
+    guard_attach,
+    guard_dataset,
+    keep_share_row,
+    stop_if_many_shares,
+)
 from .datasets import build_datasets, dataset_named, published_relations
+from .dictionaries import with_labels
 from .errors import ServiceError
 
 EXPORT_LIMIT = 20000
@@ -68,8 +80,40 @@ class DatasetQuery(BaseModel):
     product_ids: list[str] = Field(default_factory=list)
     sub_ids: list[str] = Field(default_factory=list)
     sale_codes: list[str] = Field(default_factory=list)
+    fee_source: str = ""
+    date_scope: str = ""
+    share_choice: str = ""
+    include_test: bool = False
     aggregate: list[str] = Field(default_factory=list)
     group_by: list[str] = Field(default_factory=list)
+
+    @field_validator("fee_source", mode="before")
+    @classmethod
+    def fee_source_ok(cls, value) -> str:
+        if value in (None, ""):
+            return ""
+        text_value = str(value).strip().lower()
+        if text_value in {"1", "prospectus", "说明书", "说明书费率"}:
+            return "1"
+        if text_value in {"2", "executed", "实际执行", "实际执行费率"}:
+            return "2"
+        raise ValueError("费率来源无效")
+
+    @field_validator("date_scope", mode="before")
+    @classmethod
+    def date_scope_ok(cls, value) -> str:
+        if value in (None, ""):
+            return ""
+        if str(value).strip() == "history":
+            return "history"
+        raise ValueError("日期范围无效")
+
+    @field_validator("share_choice", mode="before")
+    @classmethod
+    def share_choice_ok(cls, value) -> str:
+        if value in (None, ""):
+            return ""
+        return choice_ok(str(value).strip())
 
     @field_validator("page")
     @classmethod
@@ -120,6 +164,7 @@ def run_dataset_query(engine: Engine, catalog: CatalogBody, payload: dict, licen
     if any(not field["queryable"] for field in requested):
         missing = [field["name"] for field in requested if not field["queryable"]]
         raise ServiceError("report_unavailable", f"这些字段当前不能查明细：{'、'.join(missing)}", 409)
+    guard_dataset(engine, catalog, dataset, request)
     relations = published_relations(catalog, datasets)
     selected = _with_join_keys(datasets, relations, dataset, request, requested)
     cutoff = request.end
@@ -134,7 +179,7 @@ def run_dataset_query(engine: Engine, catalog: CatalogBody, payload: dict, licen
     order = _order(dataset, request, requested)
     branches = []
     for table_name in tables:
-        quoted_table = quote_ident(table_name, dialect_name(engine))
+        quoted_table = qualified_table(engine, table_name, dataset.get("source_library") or "")
         columns = ", ".join(_select_column(dialect_name(engine), field["name"]) for field in selected)
         branches.append(f"SELECT {columns} FROM {quoted_table}{where}")
     statement = _union(branches)
@@ -150,12 +195,13 @@ def run_dataset_query(engine: Engine, catalog: CatalogBody, payload: dict, licen
             fetched = [dict(row._mapping) for row in connection.execute(text(sql), params)]
         truncated = len(fetched) > page_size
         fetched = fetched[:page_size]
-    attached_fields, related_sheets = _attach(engine, datasets, relations, dataset, request, fetched)
-    columns, column_meta, rows = _grid(requested + attached_fields, fetched)
+    attached_fields, related_sheets = _attach(engine, catalog, licensed, datasets, relations, dataset, request, fetched)
+    display_fields, translated = with_labels(engine, catalog, licensed, requested + attached_fields, fetched)
+    columns, column_meta, rows = _grid(display_fields, fetched)
     actual = _actual_dates(dataset, request, fetched)
     missing_years = _missing_years(dataset, bounded.start, bounded.end)
     notes = _notes(dataset, column_meta, actual, revision, missing_years, related_sheets)
-    summary = _summary(dataset, len(rows), actual, truncated, missing_years, related_sheets, export)
+    summary = _summary(dataset, request, len(rows), actual, truncated, missing_years, related_sheets, export, translated)
     return {
         "dataset": dataset["id"],
         "dataset_name": dataset["name"],
@@ -251,6 +297,16 @@ def _where(dataset: dict, request: DatasetQuery, binder: _Binder, dialect: str) 
             clauses.append(f"{time_sql} >= {binder.add(request.start.isoformat())}")
         if request.end:
             clauses.append(f"{time_sql} <= {binder.add(request.end.isoformat())}")
+    source_column = fee_column(dataset)
+    if request.fee_source and source_column and any(field["name"] == source_column for field in dataset["fields"]):
+        clauses.append(f"{quote_ident(source_column, dialect)} = {binder.add(request.fee_source)}")
+    if (
+        any(field["name"] == "is_test" for field in dataset["fields"])
+        and not request.include_test
+        and not any(spec.field == "is_test" for spec in request.filters)
+    ):
+        test_sql = quote_ident("is_test", dialect)
+        clauses.append(f"({test_sql} = 0 OR {test_sql} IS NULL)")
     scopes = (
         ("product_code", request.product_codes, "登记编码"),
         ("product_id", request.product_ids, "产品 ID"),
@@ -321,7 +377,7 @@ def _select_column(dialect: str, name: str) -> str:
     return f"{quoted} AS {quoted}"
 
 
-def _attach(engine, datasets, relations, dataset, request: DatasetQuery, rows: list[dict]):
+def _attach(engine, catalog, licensed, datasets, relations, dataset, request: DatasetQuery, rows: list[dict]):
     attached: list[dict] = []
     sheets = []
     if not request.attach or not rows:
@@ -344,6 +400,15 @@ def _attach(engine, datasets, relations, dataset, request: DatasetQuery, rows: l
                 wanted.append(_require_field(target, extra_name, "查询"))
         if any(not field["queryable"] for field in wanted):
             raise ServiceError("report_unavailable", "要补的字段当前不能查询", 409)
+        guard_attach(target, relation, request)
+        fetch_fields = list(wanted)
+        if relation.get("id") == "product_to_shares":
+            for extra_name in ("sub_id", "sale_code", "sub_product_name", "main_flag", "valid"):
+                if any(field["name"] == extra_name for field in target["fields"]) and extra_name not in {field["name"] for field in fetch_fields}:
+                    fetch_fields.append(_require_field(target, extra_name, "查询"))
+        source_column = fee_column(target)
+        if source_column and source_column not in {field["name"] for field in fetch_fields} and any(field["name"] == source_column for field in target["fields"]):
+            fetch_fields.append(_require_field(target, source_column, "查询"))
         left_keys = list(relation.get("left_keys") or [])
         right_keys = list(relation.get("right_keys") or [])
         if not left_keys or len(left_keys) != len(right_keys):
@@ -358,8 +423,14 @@ def _attach(engine, datasets, relations, dataset, request: DatasetQuery, rows: l
             keys.append(join_key[1])
         if not keys:
             continue
-        related_rows = _fetch_related(engine, target, wanted, right_keys, keys)
+        related_rows = _fetch_related(engine, target, fetch_fields, right_keys, keys)
+        if relation.get("id") == "product_to_shares":
+            related_rows = [row for row in related_rows if keep_share_row(row)]
         grouped = _narrow_related(related_rows, right_keys, relation, request.as_of)
+        grouped = apply_fee_source(grouped, source_column, request.fee_source)
+        if relation.get("id") == "product_to_shares":
+            grouped = apply_share_choice(grouped, request)
+            stop_if_many_shares(grouped, request)
         handling = relation["many_handling"]
         unique = all(len(group) <= 1 for group in grouped.values())
         if handling in {"attach_column", "effective_on"} and unique:
@@ -392,6 +463,7 @@ def _attach(engine, datasets, relations, dataset, request: DatasetQuery, rows: l
             if field["name"] not in {item["name"] for item in sheet_fields}:
                 sheet_fields.append(field)
         sheet_rows = [item for group in grouped.values() for item in group]
+        sheet_fields, _sheet_translated = with_labels(engine, catalog, licensed, sheet_fields, sheet_rows)
         _columns, _meta, grid = _grid(sheet_fields, sheet_rows)
         sheets.append({
             "name": target["name"][:31] or "关联明细",
@@ -507,7 +579,7 @@ def _fetch_related_chunk(engine: Engine, dataset: dict, fields: list[dict], keys
     branches = []
     for table_name in tables:
         branches.append(
-            f"SELECT {columns} FROM {quote_ident(table_name, dialect)} "
+            f"SELECT {columns} FROM {qualified_table(engine, table_name, dataset.get('source_library') or '')} "
             f"WHERE {where}"
         )
     sql = _union(branches)
@@ -567,8 +639,20 @@ def _missing_years(dataset: dict, start: date | None, end: date | None) -> list[
     return [year for year in range(start.year, end.year + 1) if year not in present]
 
 
-def _summary(dataset, count, actual, truncated, missing_years, sheets, export) -> str:
-    parts = [f"{dataset['name']}返回 {count} 行。", f"粒度：{dataset['grain']}。"]
+def _summary(dataset, request: DatasetQuery, count, actual, truncated, missing_years, sheets, export, translated: bool) -> str:
+    parts = [f"{dataset['name']}返回 {count} 行。", f"{dataset['grain']}。"]
+    if request.fee_source == "2":
+        parts.append("费率用的是现在实际在收的。")
+    elif request.fee_source == "1":
+        parts.append("费率用的是产品说明书上写的。")
+    if request.share_choice == "all":
+        parts.append("这几只子产品分开列出，没有合成一条。")
+    elif request.share_choice:
+        parts.append("已按您选的那只子产品返回。")
+    if request.date_scope == "history":
+        parts.append("这是全部历史记录。")
+    if translated:
+        parts.append("代码旁边有中文，原来的代码还留着。")
     if actual["start"] or actual["end"]:
         parts.append(f"结果中的日期是 {actual['start'] or '—'} 至 {actual['end'] or '—'}。")
     if actual["requested_start"] and actual["start"] and actual["requested_start"] != actual["start"]:
@@ -576,12 +660,12 @@ def _summary(dataset, count, actual, truncated, missing_years, sheets, export) -
     if missing_years:
         parts.append(f"缺少年份：{'、'.join(str(year) for year in missing_years)}。")
     if sheets:
-        parts.append(f"另有 {len(sheets)} 张关联明细，没有并入主表。")
+        parts.append(f"另外还有 {len(sheets)} 张明细，没有折进上面这一行。")
     if truncated and export:
         parts.append(f"结果超过 {EXPORT_HARD_CAP} 行，文件不是全量。")
     elif truncated:
         parts.append("这是其中一页，完整结果请导出。")
-    parts.append("本次只返回明细，没有求和、平均或分组。")
+    parts.append("这里是一条一条的记录，没有做合计或平均。")
     return "".join(parts)
 
 

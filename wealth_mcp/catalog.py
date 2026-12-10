@@ -375,7 +375,7 @@ def merge_inspection(draft: CatalogBody, inspected: list[dict], unauthorized: li
             role=role or "other",
             comment=item.get("comment") or (previous.comment if previous else ""),
             business_name=_business_name(previous, item),
-            database_name=previous.database_name if previous else "",
+            database_name=previous.database_name if previous and previous.database_name else (item.get("database_name") or ""),
             description=previous.description if previous and previous.description else (item.get("comment") or ""),
             grain=previous.grain if previous else "",
             keys=list(previous.keys) if previous else _infer_keys(names),
@@ -673,7 +673,7 @@ DICTIONARY_ROW_LIMIT = 20000
 DICTIONARY_FILE_LIMIT = 8 * 1024 * 1024
 
 
-def prepare_dictionary(catalog: CatalogBody, payload: bytes, filename: str, licensed: set[str]) -> tuple[dict, CatalogBody]:
+def prepare_dictionary(catalog: CatalogBody, payload: bytes, filename: str, licensed: set[str] | None) -> tuple[dict, CatalogBody]:
     """解析字典文件并生成差异。返回的目录副本只在确认导入时写回草稿。"""
     if len(payload) > DICTIONARY_FILE_LIMIT:
         raise ValueError("字典文件最多 8 MB")
@@ -822,8 +822,8 @@ def _cell(values: tuple, index: int) -> str:
     return str(values[index]).strip()
 
 
-def _apply_dictionary_entries(catalog: CatalogBody, entries: list[dict], licensed: set[str]) -> dict:
-    outside = sorted({entry["table"] for entry in entries if entry["table"] not in licensed})
+def _apply_dictionary_entries(catalog: CatalogBody, entries: list[dict], licensed: set[str] | None) -> dict:
+    outside = [] if licensed is None else sorted({entry["table"] for entry in entries if entry["table"] not in licensed})
     by_table: dict[str, list[dict]] = {}
     for entry in entries:
         by_table.setdefault(entry["table"], []).append(entry)

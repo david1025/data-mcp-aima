@@ -9,20 +9,26 @@ from sqlalchemy.engine import Connection, Engine
 
 from .catalog import CatalogBody, binding_column, has_field, quote_ident, table_named
 from .errors import ServiceError
+from .sources import configured_databases, engine_meta, qualified_table, tag_business_engine
 
 
-def business_engine(url: str) -> Engine:
+def business_engine(url: str, *, dialect_kind: str = "", databases: tuple[str, ...] = ()) -> Engine:
     connect_args = {"check_same_thread": False} if url.startswith("sqlite") else {}
     engine = create_engine(url, connect_args=connect_args, pool_pre_ping=True)
+    tag_business_engine(engine, url, dialect_kind, databases)
 
     @event.listens_for(engine, "connect")
     def readonly(dbapi_connection, _record):
         cursor = dbapi_connection.cursor()
-        if engine.dialect.name == "mysql":
-            cursor.execute("SET SESSION TRANSACTION READ ONLY")
-        elif engine.dialect.name == "sqlite":
-            cursor.execute("PRAGMA query_only = ON")
-        cursor.close()
+        try:
+            if engine_meta(engine).get("business_dialect") == "doris":
+                return
+            if engine.dialect.name == "mysql":
+                cursor.execute("SET SESSION TRANSACTION READ ONLY")
+            elif engine.dialect.name == "sqlite":
+                cursor.execute("PRAGMA query_only = ON")
+        finally:
+            cursor.close()
 
     return engine
 
@@ -37,50 +43,57 @@ def dialect_name(engine: Engine) -> str:
     return engine.dialect.name
 
 
-def inspect_schema(engine: Engine, allowed: set[str]) -> tuple[list[dict], list[str]]:
+def inspect_schema(engine: Engine, allowed: set[str] | None) -> tuple[list[dict], list[str]]:
     allowed_present = []
     unauthorized = []
+    seen: dict[str, str] = {}
     with engine.connect() as connection:
-        names = _table_names(connection)
-        for name in names:
-            if name not in allowed:
-                unauthorized.append(name)
+        for schema, name, comment in _tables(connection, configured_databases(engine)):
+            key = name
+            if name in seen and seen[name] != schema:
+                key = f"{schema}.{name}" if schema else name
+            seen[key] = schema
+            if allowed is not None and name not in allowed:
+                unauthorized.append(f"{schema}.{name}" if schema else name)
                 continue
             allowed_present.append({
-                "name": name,
-                "comment": _table_comment(connection, name),
-                "fields": _columns(connection, name),
+                "name": key,
+                "database_name": schema,
+                "comment": comment,
+                "fields": _columns(connection, name, schema),
             })
     return allowed_present, unauthorized
 
 
-def _table_names(connection: Connection) -> list[str]:
+def _tables(connection: Connection, schemas: list[str]) -> list[tuple[str, str, str]]:
+    if connection.dialect.name == "mysql" and schemas:
+        holders = ", ".join(f":schema_{index}" for index in range(len(schemas)))
+        params = {f"schema_{index}": name for index, name in enumerate(schemas)}
+        rows = connection.execute(text(
+            "SELECT table_schema, table_name, table_comment FROM information_schema.tables "
+            f"WHERE table_schema IN ({holders}) ORDER BY table_schema, table_name"
+        ), params)
+        return [(row[0], row[1], row[2] or "") for row in rows]
     if connection.dialect.name == "mysql":
         rows = connection.execute(text(
-            "SELECT table_name FROM information_schema.tables WHERE table_schema = DATABASE() ORDER BY table_name"
+            "SELECT '', table_name, table_comment FROM information_schema.tables "
+            "WHERE table_schema = DATABASE() ORDER BY table_name"
         ))
-        return [row[0] for row in rows]
+        return [(row[0] or "", row[1], row[2] or "") for row in rows]
     rows = connection.execute(text(
-        "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name"
+        "SELECT '', name, '' FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name"
     ))
-    return [row[0] for row in rows]
+    return [(row[0], row[1], row[2] or "") for row in rows]
 
 
-def _table_comment(connection: Connection, name: str) -> str:
-    if connection.dialect.name != "mysql":
-        return ""
-    row = connection.execute(text(
-        "SELECT table_comment FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = :name"
-    ), {"name": name}).first()
-    return (row[0] or "") if row else ""
-
-
-def _columns(connection: Connection, name: str) -> list[dict]:
+def _columns(connection: Connection, name: str, schema: str = "") -> list[dict]:
     if connection.dialect.name == "mysql":
+        schema_sql = "table_schema = :schema" if schema else "table_schema = DATABASE()"
+        params = {"name": name, **({"schema": schema} if schema else {})}
         rows = connection.execute(text(
             "SELECT column_name, data_type, column_comment FROM information_schema.columns "
-            "WHERE table_schema = DATABASE() AND table_name = :name ORDER BY ordinal_position"
-        ), {"name": name})
+            f"WHERE {schema_sql} AND table_name = :name ORDER BY ordinal_position"
+        ), params)
         return [{"name": row[0], "data_type": row[1], "comment": row[2] or ""} for row in rows]
     quoted = quote_ident(name, connection.dialect.name)
     rows = connection.execute(text(f"PRAGMA table_info({quoted})"))
@@ -114,8 +127,8 @@ def resolve_shares(
     if product is None or share is None:
         raise ServiceError("report_unavailable", "产品或份额绑定不在已发布字典中", 409)
     dialect = dialect_name(engine)
-    product_sql = quote_ident(product.name, dialect)
-    share_sql = quote_ident(share.name, dialect)
+    product_sql = qualified_table(engine, product.name, product.database_name)
+    share_sql = qualified_table(engine, share.name, share.database_name)
     code = quote_ident(binding_column(product_binding, "product_code"), dialect)
     product_id = quote_ident(binding_column(product_binding, "product_id"), dialect)
     share_product = quote_ident(binding_column(share_binding, "product_id"), dialect)
@@ -194,8 +207,8 @@ def search_products(
     if product is None or share is None:
         raise ServiceError("report_unavailable", "产品或份额绑定不在已发布字典中", 409)
     dialect = dialect_name(engine)
-    product_sql = quote_ident(product.name, dialect)
-    share_sql = quote_ident(share.name, dialect)
+    product_sql = qualified_table(engine, product.name, product.database_name)
+    share_sql = qualified_table(engine, share.name, share.database_name)
     code = quote_ident(binding_column(product_binding, "product_code"), dialect)
     product_id = quote_ident(binding_column(product_binding, "product_id"), dialect)
     share_product = quote_ident(binding_column(share_binding, "product_id"), dialect)
@@ -274,7 +287,7 @@ def fetch_nav(engine: Engine, catalog: CatalogBody, sub_ids: list[str], partitio
     holders, params = _in_params(sub_ids, "sid")
     parts = []
     for table in partitions:
-        quoted = quote_ident(table.name, dialect)
+        quoted = qualified_table(engine, table.name, table.database_name)
         where = [f"{quote_ident('sub_id', dialect)} IN ({holders})"]
         if has_field(table, "valid"):
             where.append(f"{quote_ident('valid', dialect)} = 1")
@@ -321,7 +334,7 @@ def fetch_disclosed_return(engine: Engine, table, sub_ids: list[str], day: date)
         f"{quote_ident('sub_id', dialect)} AS sub_id, "
         f"{quote_ident('month_annualized_simple_return', dialect)} AS return_value, "
         f"{benchmark} AS benchmark_lower "
-        f"FROM {quote_ident(table.name, dialect)} WHERE {' AND '.join(where)}"
+        f"FROM {qualified_table(engine, table.name, table.database_name)} WHERE {' AND '.join(where)}"
     )
     with read_connection(engine) as connection:
         rows = connection.execute(text(statement), params)
@@ -351,7 +364,7 @@ def fetch_evaluations(engine: Engine, table, columns: dict, sub_ids: list[str], 
         where.append(f"{quote_ident(columns['valid'], dialect)} = 1")
     statement = (
         f"SELECT {subject} AS subject_id, {evaluated} AS evaluated_on, {agency} AS agency, {rating} AS rating "
-        f"FROM {quote_ident(table.name, dialect)} WHERE {' AND '.join(where)}"
+        f"FROM {qualified_table(engine, table.name, table.database_name)} WHERE {' AND '.join(where)}"
     )
     grouped: dict[str, list[dict]] = {}
     with read_connection(engine) as connection:

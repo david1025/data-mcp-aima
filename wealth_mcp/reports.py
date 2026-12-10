@@ -201,15 +201,15 @@ def _shares_or_stop(engine, catalog, request: ReportRequest, share_limit: int):
         sub_ids=request.sub_ids,
     )
     if len(shares) > share_limit:
-        raise ServiceError("scope_too_large", f"解析后的主份额超过 {share_limit}，请分批查询", 422)
+        raise ServiceError("scope_too_large", f"一次最多查 {share_limit} 只子产品，请分批", 422)
     found_sales = {share["sale_code"] for share in shares}
     found_codes = {share["product_code"] for share in shares}
     found_ids = {share["product_id"] for share in shares}
     found_subs = {share["sub_id"] for share in shares}
-    missing = [{"sale_code": code, "reason": "没有有效主份额"} for code in request.sale_codes if code not in found_sales]
-    missing += [{"code": code, "reason": "没有有效主份额"} for code in request.product_codes if code not in found_codes]
-    missing += [{"code": code, "reason": "没有有效主份额"} for code in request.product_ids if code not in found_ids]
-    missing += [{"sub_id": code, "reason": "没有有效主份额"} for code in request.sub_ids if code not in found_subs]
+    missing = [{"sale_code": code, "reason": "没有找到这只子产品"} for code in request.sale_codes if code not in found_sales]
+    missing += [{"code": code, "reason": "没有找到这只子产品"} for code in request.product_codes if code not in found_codes]
+    missing += [{"code": code, "reason": "没有找到这只子产品"} for code in request.product_ids if code not in found_ids]
+    missing += [{"sub_id": code, "reason": "没有找到这只子产品"} for code in request.sub_ids if code not in found_subs]
     if request.unique_share:
         grouped = defaultdict(list)
         for share in shares:
@@ -218,7 +218,7 @@ def _shares_or_stop(engine, catalog, request: ReportRequest, share_limit: int):
         if many:
             raise ServiceError(
                 "multiple_main_shares",
-                "一只产品有多个有效主份额，请指定份额或接受分行结果",
+                "这个产品有好几只子产品，请选一只，或者说每只都要、分开列出",
                 422,
                 shares=[{"product_code": share["product_code"], "sub_id": share["sub_id"], "share_name": share["share_name"]} for group in many for share in group],
             )
@@ -339,10 +339,10 @@ def _latest_nav(engine, catalog, request, shares, missing, revision):
             rows.append([*_base_row(share), latest, _number_text(point["net_worth"]), _number_text(point["accumulated_net"]), "" if initial is None else initial, str(revision)])
     actual_end = max(disclosed) if disclosed else None
     if len(shares) == 1 and rows:
-        summary = f"主份额 {rows[0][2]} 的最新单位净值 {rows[0][5]}、累计净值 {rows[0][6]}，实际披露日 {rows[0][4]}。字典版本 {revision}。"
+        summary = f"{rows[0][2]} 的最新单位净值 {rows[0][5]}，累计净值 {rows[0][6]}，公布日期是 {rows[0][4]}。"
     else:
-        summary = f"共 {len(rows)} 个主份额有最新披露净值，{len(missing)} 项缺失。实际披露日以各行为准，不把披露日说成今天。字典版本 {revision}。"
-    notes = [("报表", "最新净值"), ("说明", summary), ("口径", "主份额；有效记录")]
+        summary = f"共 {len(rows)} 只子产品有最新公布的净值，{len(missing)} 项没有找到。公布日期以每一行为准。"
+    notes = [("报表", "最新净值"), ("说明", summary), ("口径", "按子产品；只看有效记录")]
     return columns, rows, summary, {"requested_start": None, "requested_end": day.isoformat(), "start": min(disclosed) if disclosed else None, "end": actual_end}, notes
 
 
@@ -364,7 +364,7 @@ def _nav_history(engine, catalog, request, shares, missing, revision):
         initial = parse_initial(point["is_initial"])
         rows.append([*_base_row(share), _iso(point["net_worth_date"]), _number_text(point["net_worth"]), _number_text(point["accumulated_net"]), "" if initial is None else initial, str(revision)])
     year_text = "、".join(str(year) for year in years) if years else "无"
-    summary = f"净值历史 {start.isoformat()} 至 {end.isoformat()}，共 {len(rows)} 行，缺失 {len([item for item in missing if 'sub_id' in item or item.get('reason') == '没有有效主份额'])} 项。缺少年份：{year_text}。完整序列在下载文件中。字典版本 {revision}。"
+    summary = f"净值从 {start.isoformat()} 到 {end.isoformat()}，共 {len(rows)} 行，{len([item for item in missing if 'sub_id' in item or item.get('reason') == '没有找到这只子产品'])} 项没有找到。缺数据的年份：{year_text}。完整记录在下载文件里。"
     notes = [("报表", "净值历史"), ("请求区间", f"{start.isoformat()} 至 {end.isoformat()}"), ("缺少年份", year_text), ("说明", summary)]
     return columns, rows, summary, {"requested_start": start.isoformat(), "requested_end": end.isoformat(), "start": start.isoformat(), "end": end.isoformat()}, notes
 
@@ -394,7 +394,7 @@ def _disclosed(engine, catalog, request, shares, missing, revision):
             value = _number_text(record["return_value"])
             benchmark = _number_text(record["benchmark_lower"])
         rows.append([*_base_row(share), request.as_of.isoformat(), value, benchmark, state, str(revision)])
-    summary = f"计算日 {request.as_of.isoformat()} 的近一个月单利年化为库内披露值，共 {len(rows)} 个主份额。空值、无记录已在状态列分开。字典版本 {revision}。"
+    summary = f"{request.as_of.isoformat()} 公布的近一个月年化，共 {len(rows)} 只子产品。这是产品公布的数，不是现算的。没有数、和库里没有这条，在状态里分开写了。"
     notes = [("报表", "披露收益率"), ("计算日", request.as_of.isoformat()), ("说明", summary)]
     return columns, rows, summary, {"requested_start": None, "requested_end": request.as_of.isoformat(), "start": None, "end": request.as_of.isoformat()}, notes
 
@@ -524,7 +524,7 @@ def _evaluation(engine, catalog, request, shares, missing, revision):
             rows.append([*_base_row(share), "", "", "", "无法计算", str(revision)])
         else:
             rows.append([*_base_row(share), chosen["evaluated_on"], chosen["agency"], chosen["rating"], "已评价", str(revision)])
-    summary = f"评价日 {request.as_of.isoformat()} 取每个主份额截至该日的最新有效评价。没有记录记为无评价，不根据收益或回撤生成等级。字典版本 {revision}。"
+    summary = f"截至 {request.as_of.isoformat()}，每只子产品用最新的一条评价。没有记录时，状态是无评价。不会按收益高低自己编一个等级。"
     notes = [("报表", "产品评价"), ("评价日", request.as_of.isoformat()), ("说明", summary)]
     return columns_out, rows, summary, {"requested_start": None, "requested_end": request.as_of.isoformat(), "start": None, "end": request.as_of.isoformat()}, notes
 

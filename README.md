@@ -11,20 +11,31 @@ MCP 自己的库和理财库是两个数据库、两个账号：
 | 环境变量 | 库 | 账号 |
 |---|---|---|
 | `PLATFORM_DATABASE_URL` | MCP 控制面，保存令牌、字典、口径、审计 | 读写 |
-| `BUSINESS_DATABASE_URL` | 理财产品库 | 只读，只授予已购买表的 `SELECT` |
+| `BUSINESS_DATABASE_URL` | Doris 上的理财数据。库名写 `ods_lhzp`，这是原来的理财 MySQL | 只读，只授予 `SELECT` |
 
 启动时如果两个连接指向同一个库，或理财账号带有插入、更新、删除、建表权限，进程会拒绝启动。授权示例见 `deploy/mysql/01-accounts.sql`。
 
-本地 MCP 库用本机 MySQL 的 `wealth_mcp`。连接写在 `var/local.env`，这个文件不进入版本库。理财库仍先用 sqlite 样本，等理财 MySQL 准备好后再改 `BUSINESS_DATABASE_URL`。
+本地 MCP 库用本机 MySQL 的 `wealth_mcp`。连接写在 `var/local.env`，这个文件不进入版本库。还没写 Doris 地址时，理财库继续用 sqlite 样本。
 
-理财库这样接：
+理财数据在 Doris 上，一个只读账号同时读四个库：
 
-1. 理财数据放在另一个库，不要和 `wealth_mcp` 共用一个 schema。
-2. 单独建一个只读账号，只授予已购买表的 `SELECT`。不要用 root，也不要和 MCP 库用同一个用户名。
-3. 在 `var/local.env` 增加一行，然后重启服务：
+| 库 | 内容 |
+|---|---|
+| `ods_lhzp` | 原来的理财 MySQL，联合智评云数据，表名仍是 `lh_*` |
+| `cdm` | 本次周报和看板新建的宽表 |
+| `ods_apd` | 业务部门补录 |
+| `ods_funds_test` | 资金系统 |
+
+这样接：
+
+1. 控制面仍用自己的库，不要和这四个 Doris 库共用账号。
+2. 单独建一个只读账号，只授予这四个库的 `SELECT`。不要用 root。
+3. 在 `var/local.env` 写成下面这样，然后重启服务。Doris 走 MySQL 协议，端口一般是 9030：
 
 ```sh
-BUSINESS_DATABASE_URL=mysql+pymysql://只读账号:密码@127.0.0.1:3306/理财库名?charset=utf8mb4
+BUSINESS_DIALECT=doris
+BUSINESS_DATABASES=cdm,ods_apd,ods_funds_test,ods_lhzp
+BUSINESS_DATABASE_URL=mysql+pymysql://只读账号:密码@doris-fe:9030/ods_lhzp?charset=utf8mb4
 ```
 
 示例账号见 `deploy/mysql/01-accounts.sql`。启动时会检查这个账号的 `SHOW GRANTS`，出现插入、更新、删除或建表权限就会拒绝启动。

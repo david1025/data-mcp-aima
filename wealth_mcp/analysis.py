@@ -12,6 +12,7 @@ from sqlalchemy.engine import Engine
 
 from .business import resolve_shares
 from .catalog import CatalogBody
+from .clarify import confirm_subproducts
 from .datasets import build_datasets, dataset_named, visible_datasets
 from .errors import ServiceError
 from .formulas import as_date
@@ -58,6 +59,10 @@ def summarize_dataset(engine: Engine, catalog: CatalogBody, payload: dict, licen
         "product_ids": payload.get("product_ids") or [],
         "sub_ids": payload.get("sub_ids") or [],
         "sale_codes": payload.get("sale_codes") or [],
+        "fee_source": payload.get("fee_source") or "",
+        "date_scope": payload.get("date_scope") or "",
+        "share_choice": payload.get("share_choice") or "",
+        "include_test": bool(payload.get("include_test") or False),
         "page_size": 200,
     }
     detail = run_dataset_query(engine, catalog, detail_payload, licensed, revision, export=True, packages=packages)
@@ -88,7 +93,7 @@ def summarize_dataset(engine: Engine, catalog: CatalogBody, payload: dict, licen
         "row_count": len(rows),
         "detail_row_count": detail["row_count"],
         "truncated": detail["truncated"],
-        "detail_query": {key: detail_payload[key] for key in ("dataset", "fields", "filters", "start", "end", "as_of", "product_codes", "product_ids", "sub_ids", "sale_codes")},
+        "detail_query": {key: detail_payload[key] for key in ("dataset", "fields", "filters", "start", "end", "as_of", "product_codes", "product_ids", "sub_ids", "sale_codes", "fee_source", "date_scope", "share_choice", "include_test")},
         "catalog_revision": revision,
     }
 
@@ -375,18 +380,30 @@ def _weekly(engine, catalog, payload, licensed, revision, packages) -> dict:
 def _profile(engine, catalog, payload, licensed, revision, packages) -> dict:
     codes = payload.get("product_codes") or []
     if len(codes) != 1:
-        raise ServiceError("need_parameter", "产品画像需要一个登记编码", 422)
-    return _product_sheet(engine, catalog, codes, licensed, revision, packages, payload.get("as_of"), "product_profile")
+        raise ServiceError("need_parameter", "产品画像需要一个产品", 422)
+    _ask_which_subproduct(engine, catalog, payload, codes)
+    return _product_sheet(engine, catalog, codes, licensed, revision, packages, payload.get("as_of"), "product_profile", bool(payload.get("include_test") or False))
 
 
 def _compare(engine, catalog, payload, licensed, revision, packages) -> dict:
     codes = payload.get("product_codes") or []
     if len(codes) < 2:
-        raise ServiceError("need_parameter", "候选对比至少需要两个登记编码", 422)
-    return _product_sheet(engine, catalog, codes, licensed, revision, packages, payload.get("as_of"), "candidate_compare")
+        raise ServiceError("need_parameter", "候选对比至少需要两个产品", 422)
+    _ask_which_subproduct(engine, catalog, payload, codes)
+    return _product_sheet(engine, catalog, codes, licensed, revision, packages, payload.get("as_of"), "candidate_compare", bool(payload.get("include_test") or False))
 
 
-def _product_sheet(engine, catalog, codes, licensed, revision, packages, as_of, dashboard) -> dict:
+def _ask_which_subproduct(engine, catalog, payload, codes) -> None:
+    confirm_subproducts(
+        engine, catalog,
+        product_codes=codes,
+        sale_codes=payload.get("sale_codes") or [],
+        sub_ids=payload.get("sub_ids") or [],
+        share_choice=str(payload.get("share_choice") or ""),
+    )
+
+
+def _product_sheet(engine, catalog, codes, licensed, revision, packages, as_of, dashboard, include_test: bool = False) -> dict:
     datasets = visible_datasets(build_datasets(catalog, licensed), packages)
     product = next((item for item in datasets if item["role"] == "product"), None)
     if product is None:
@@ -398,7 +415,7 @@ def _product_sheet(engine, catalog, codes, licensed, revision, packages, as_of, 
         attach.append({"dataset": series["id"], "fields": ["series_id"]})
     result = run_dataset_query(engine, catalog, {
         "dataset": product["id"], "fields": fields, "product_codes": codes, "attach": attach,
-        "as_of": as_of, "page_size": 200,
+        "as_of": as_of, "include_test": include_test, "page_size": 200,
     }, licensed, revision, export=True, packages=packages)
     result["dashboard"] = dashboard
     result["summary"] = f"{'候选对比' if dashboard == 'candidate_compare' else '产品画像'} {result['row_count']} 行。系列和费率沿已发布关系补齐，前十大资产不并入本行。"

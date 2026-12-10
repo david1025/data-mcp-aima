@@ -60,6 +60,9 @@ def test_prompt_returns_the_skill_without_formulas(admin):
     text = got.json()["result"]["messages"][0]["content"]["text"]
     assert "list_catalog" in text
     assert "product_profile" in text
+    assert "need_confirmation" in text
+    assert "子产品" in text
+    assert "现在实际在收的" in text
     assert "batch_id" not in text
     assert "区间收益率" not in text
 

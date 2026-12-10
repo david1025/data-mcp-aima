@@ -1,5 +1,7 @@
-# 平台库由本文件创建。理财库使用客户已有的只读账号，不要把理财库密码写进镜像。
-# 启动前设置 BUSINESS_DATABASE_URL=mysql+pymysql://wealth_ro:密码@理财库主机:3306/wealth
+# 平台库由本文件创建。Doris 使用客户已有的只读账号，不要把密码写进镜像。
+# BUSINESS_DIALECT=doris
+# BUSINESS_DATABASE_URL=mysql+pymysql://只读账号:密码@doris-fe:9030/ods_lhzp?charset=utf8mb4
+# 同一集群再读 cdm、ods_apd、ods_funds_test。ods_lhzp 是原来的理财 MySQL。
 services:
   platform-db:
     image: mysql:8.4
@@ -20,6 +22,8 @@ services:
     environment:
       PLATFORM_DATABASE_URL: mysql+pymysql://wealth_mcp:wealth-mcp-dev-password@platform-db:3306/wealth_mcp
       BUSINESS_DATABASE_URL: ${BUSINESS_DATABASE_URL}
+      BUSINESS_DIALECT: ${BUSINESS_DIALECT:-mysql}
+      BUSINESS_DATABASES: ${BUSINESS_DATABASES:-cdm,ods_apd,ods_funds_test,ods_lhzp}
       PUBLIC_BASE_URL: http://127.0.0.1:8080
     ports:
       - "8080:8080"

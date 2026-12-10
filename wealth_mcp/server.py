@@ -18,8 +18,8 @@ from .models import AdminAccount, AdminSession, AuditEvent, CallerToken, ExportJ
 from .reports import REPORT_META
 from .security import hash_password, new_csrf, new_token, token_digest, verify_password
 from .service import (
-    AppState, audit, authenticate_caller, caller_view, execute, import_dictionary, issue_token, open_export, overview,
-    publish_draft, run_probe, source_view, sync_draft,
+    AppState, audit, authenticate_caller, caller_view, execute, import_dictionary, issue_token, licensed_packages,
+    licensed_tables, open_export, overview, publish_draft, run_probe, source_view, sync_draft,
 )
 from .settings import Settings
 
@@ -245,11 +245,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def catalog_coverage(account: AdminAccount = Depends(require_admin), session: Session = Depends(session_dep)):
         from .catalog import parse_catalog
         from .datasets import coverage_report
-        if state.license is None:
-            raise HTTPException(409, state.license_error or "许可不可用")
         head = db.catalog_head(session)
         draft = parse_catalog(head.draft_body or {})
-        return coverage_report(draft, set(state.license.tables))
+        names = licensed_tables(state)
+        if names is None:
+            names = {table.name for table in draft.tables}
+        return coverage_report(draft, names)
 
     @app.get("/api/v1/reports/templates")
     def report_templates(account: AdminAccount = Depends(require_admin), session: Session = Depends(session_dep)):
@@ -269,8 +270,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         head = db.catalog_head(session)
         if not head.published_body:
             return []
-        packages = set(state.license.packages) if state.license else set()
-        return report_catalog(packages, parse_catalog(head.published_body))
+        return report_catalog(licensed_packages(state), parse_catalog(head.published_body))
 
     @app.post("/api/v1/reports/{report_id}/preview")
     def preview(report_id: str, body: dict, account: AdminAccount = Depends(require_admin), session: Session = Depends(session_dep)):
@@ -470,10 +470,10 @@ def _mcp_message(state: AppState, session: Session, caller: CallerToken, message
             "protocolVersion": "2025-03-26",
             "capabilities": {"tools": {"listChanged": False}, "prompts": {"listChanged": False}},
             "serverInfo": {"name": "wealth-mcp", "version": "0.1.0"},
-            "instructions": "先用 search_catalog 按业务词找字段，用 describe_dataset 确认粒度，再用 query_dataset 取数或 export_result 导出。客户清单用 resolve_products。净值、收益率也可以用原有快捷工具。产品画像和候选对比用 run_dashboard。数字以 summary 为准，查明细不等于可以求和。本服务不包含客户持仓和流水。",
+            "instructions": "先用 search_catalog 按业务词找字段，用 describe_dataset 确认粒度，再用 query_dataset 取数或 export_result 导出。客户清单用 resolve_products。净值、收益率也可以用原有快捷工具。产品画像和候选对比用 run_dashboard。爱玛持仓、周报和月报用 query_aima_*，读的是已经算好的宽表，不要再年化。机构简称用 resolve_channel_abbreviation。返回 need_confirmation 时先问用户，不要自行选择。数字以 summary 为准，查明细不等于可以求和。",
         })
     if method == "tools/list":
-        return _rpc(request_id, {"tools": _visible_tools(caller_payload)})
+        return _rpc(request_id, {"tools": _visible_tools(caller_payload, licensed_packages(state))})
     if method == "prompts/list":
         return _rpc(request_id, {"prompts": [_prompt_meta()]})
     if method == "prompts/get":
@@ -512,6 +512,10 @@ def _mcp_message(state: AppState, session: Session, caller: CallerToken, message
                 text = _dump(execute(state, session, caller_payload, arguments, actor_type="caller", preview=False))
             elif name in _METRIC_TOOLS:
                 text = _dump(_query_metric(state, session, caller_payload, _METRIC_TOOLS[name], arguments))
+            elif name in _aima_tool_names():
+                text = _dump(_query_aima(state, name, arguments))
+            elif name == "resolve_channel_abbreviation":
+                text = _dump(_resolve_channel(state, arguments))
             elif name == "export_status":
                 text = _dump(_export_status(state, session, caller_payload, arguments.get("export_id", "")))
             else:
@@ -573,30 +577,37 @@ def _tools() -> list[dict]:
             "product_ids": {"type": "array", "items": {"type": "string"}},
             "sub_ids": {"type": "array", "items": {"type": "string"}},
             "sale_codes": {"type": "array", "items": {"type": "string"}},
+            "fee_source": {"type": "string", "description": "1 是产品说明书上写的费率，2 是现在实际在收的费率。还没分开时返回 need_confirmation。"},
+            "date_scope": {"type": "string", "description": "history 表示看全部历史，不收成某一天。"},
+            "share_choice": {"type": "string", "description": "all 表示这几只子产品都要，每只单独列出。也可以传某一只子产品的编号。"},
+            "include_test": {"type": "boolean", "description": "是否包含测试产品。默认不包含。"},
         },
         "required": ["dataset", "fields"],
     }
     return [
         {"name": "search_catalog", "description": "按中文业务词、别名、字段名或主题检索字段和数据集。只返回少量候选和差异说明，不要一次读取全部字段。", "inputSchema": {"type": "object", "properties": {"query": {"type": "string"}}, "required": ["query"]}},
         {"name": "describe_dataset", "description": "说明一张数据集的一行代表什么、业务主键、日期字段、单位、可用年份、可关联的数据集，以及允许的操作。", "inputSchema": {"type": "object", "properties": {"dataset": {"type": "string"}}, "required": ["dataset"]}},
-        {"name": "resolve_products", "description": "把客户清单匹配到母产品、业务份额或份额 ID。每一行保留原始代码、匹配依据和是否有歧义。", "inputSchema": {"type": "object", "properties": {
+        {"name": "resolve_products", "description": "把用户给的产品名称、销售代码或登记编码落到子产品。只有一只就直接用。有多只时标出歧义，让用户选，不要问按母产品汇总还是按子产品。", "inputSchema": {"type": "object", "properties": {
             "sale_codes": {"type": "array", "items": {"type": "string"}},
             "product_codes": {"type": "array", "items": {"type": "string"}},
             "product_ids": {"type": "array", "items": {"type": "string"}},
             "sub_ids": {"type": "array", "items": {"type": "string"}},
         }}},
-        {"name": "query_dataset", "description": "按数据集和字段做只读明细查询，支持筛选、日期、排序和分页。可以只查一张数据集，也可以沿已发布关联补列。一对多明细单独返回，不会把金额放大。不能求和或平均。", "inputSchema": dataset_query},
+        {"name": "query_dataset", "description": "按数据集和字段做只读明细查询，默认落到子产品。支持筛选、日期、排序和分页。可以只查一张数据集，也可以沿已发布关联补列。一对多明细单独返回，不会把金额放大。有多只子产品、没说看哪一天、或费率还没说清时返回 need_confirmation。不能求和或平均。", "inputSchema": dataset_query},
         {"name": "export_result", "description": "把同一次数据集查询的完整结果导出为 Excel 和 CSV。文件保留列类型、单位、实际日期和字典版本。", "inputSchema": dataset_query},
-        {"name": "summarize_dataset", "description": "按字段已登记的聚合方式汇总。费率、占比和存续规模不能直接相加。跨期必须按日期分组。返回明细查询条件，便于回到完整明细。", "inputSchema": {"type": "object", "properties": {"dataset": {"type": "string"}, "measures": {"type": "array"}, "group_by": {"type": "array"}, "filters": {"type": "array"}, "start": {"type": "string"}, "end": {"type": "string"}, "as_of": {"type": "string"}}, "required": ["dataset", "measures"]}},
-        {"name": "run_dashboard", "description": "运行产品画像或候选对比。product_profile 传一个登记编码，candidate_compare 至少传两个。as_of 是统计日。系列和费率沿已发布关系补齐。本服务不读取客户持仓和流水。", "inputSchema": {"type": "object", "properties": {
+        {"name": "summarize_dataset", "description": "按字段已登记的聚合方式汇总。费率、占比和存续规模不能直接相加。跨期必须按日期分组。时点和份额口径与明细查询相同，缺参数时返回 need_confirmation。返回明细查询条件，便于回到完整明细。", "inputSchema": {"type": "object", "properties": {"dataset": {"type": "string"}, "measures": {"type": "array"}, "group_by": {"type": "array"}, "filters": {"type": "array"}, "start": {"type": "string"}, "end": {"type": "string"}, "as_of": {"type": "string"}, "fee_source": {"type": "string"}, "date_scope": {"type": "string"}, "share_choice": {"type": "string"}, "include_test": {"type": "boolean"}, "product_codes": {"type": "array"}, "product_ids": {"type": "array"}, "sub_ids": {"type": "array"}, "sale_codes": {"type": "array"}}, "required": ["dataset", "measures"]}},
+        {"name": "run_dashboard", "description": "运行产品画像或候选对比。先落到子产品。一个产品底下有多只时返回 need_confirmation。as_of 是要看的那一天。本服务不读取客户持仓和流水。", "inputSchema": {"type": "object", "properties": {
             "dashboard": {"type": "string", "description": "product_profile 或 candidate_compare。"},
-            "as_of": {"type": "string", "description": "统计日 YYYY-MM-DD。"},
-            "product_codes": {"type": "array", "items": {"type": "string"}, "description": "登记编码。画像一个，对比至少两个。"},
-            "sale_codes": {"type": "array", "items": {"type": "string"}, "description": "销售代码。需要时与登记编码一起传入。"},
+            "as_of": {"type": "string", "description": "要看的日期，YYYY-MM-DD。"},
+            "product_codes": {"type": "array", "items": {"type": "string"}, "description": "产品登记编码。画像一个，对比至少两个。"},
+            "sale_codes": {"type": "array", "items": {"type": "string"}, "description": "销售代码。用户选定子产品后传入。"},
+            "sub_ids": {"type": "array", "items": {"type": "string"}, "description": "子产品编号。用户选定某一只后传入。"},
+            "share_choice": {"type": "string", "description": "all 表示这几只子产品都要。"},
+            "include_test": {"type": "boolean", "description": "是否包含测试产品。默认不包含。"},
         }, "required": ["dashboard"]}},
         {"name": "list_catalog", "description": "当前可查的数据集、表和指标。找字段请用 search_catalog，不要靠这份清单猜测中文含义。", "inputSchema": {"type": "object", "properties": {}}},
         {"name": "describe_table", "description": "查看一张表的字段、类型和中文说明。", "inputSchema": {"type": "object", "properties": {"table": {"type": "string"}}, "required": ["table"]}},
-        {"name": "search_products", "description": "按销售代码查找主份额，可附加产品名称、内部评级、是否净值型。返回产品 ID 和份额 ID，不计算净值或收益率。", "inputSchema": {
+        {"name": "search_products", "description": "按销售代码查找子产品，可附加产品名称、风险等级、是否净值型。返回产品编号和子产品编号，不计算净值或收益率。", "inputSchema": {
             "type": "object",
             "properties": {
                 "sale_codes": {"type": "array", "items": {"type": "string"}, "description": "销售代码，一次最多 500 个。"},
@@ -610,17 +621,16 @@ def _tools() -> list[dict]:
         {"name": "query_disclosed_return", "description": "按产品 ID 或份额 ID 读取库内披露的近一个月年化，不从净值重算。", "inputSchema": {"type": "object", "properties": {**identifiers, "as_of": {"type": "string", "description": "计算日 YYYY-MM-DD"}}}},
         {"name": "query_nav_return", "description": "按产品 ID 或份额 ID，用累计净值和期初单位净值计算区间收益。", "inputSchema": {"type": "object", "properties": {**identifiers, **dates}}},
         {"name": "export_status", "description": "查看某次导出是否可下载。", "inputSchema": {"type": "object", "properties": {"export_id": {"type": "string"}}, "required": ["export_id"]}},
+        *_aima_schemas(),
     ]
 
 
 def _catalog_for_caller(state: AppState, session: Session, caller: dict) -> dict:
     from .reports import report_catalog
     from .service import published
-    if state.license is None:
-        raise ServiceError("report_not_purchased", state.license_error or "许可不可用", 403)
     catalog, revision, _head = published(session)
     reports = [
-        item for item in report_catalog(set(state.license.packages), catalog)
+        item for item in report_catalog(licensed_packages(state), catalog)
         if item["status"] == "ready" and (not caller["allowed_reports"] or item["id"] in caller["allowed_reports"])
     ]
     from .datasets import build_datasets
@@ -632,16 +642,17 @@ def _catalog_for_caller(state: AppState, session: Session, caller: dict) -> dict
     datasets = [{
         "id": item["id"], "name": item["name"], "source_library": item["source_library"], "themes": item["themes"],
         "grain": item["grain"], "field_count": len(item["fields"]), "storage_kind": item["storage_kind"],
-    } for item in build_datasets(catalog, set(state.license.tables))]
-    return {"catalog_revision": revision, "customer": state.license.customer, "tables": tables, "datasets": datasets, "reports": reports,
+    } for item in build_datasets(catalog, licensed_tables(state))]
+    return {"catalog_revision": revision, "customer": state.license.customer if state.license else "", "tables": tables, "datasets": datasets, "reports": reports,
             "rules": [{"id": rule.id, "name": rule.name, "summary": rule.summary} for rule in catalog.rules if rule.enabled]}
 
 
 def _describe(state: AppState, session: Session, table_name: str) -> dict:
     from .service import published
-    if state.license is None or table_name not in state.license.tables:
-        raise ServiceError("report_not_purchased", "这张表不在购买范围内", 403)
     catalog, revision, _head = published(session)
+    allowed = licensed_tables(state)
+    if allowed is not None and table_name not in allowed:
+        raise ServiceError("report_not_purchased", "这张表不在购买范围内", 403)
     table = next((item for item in catalog.tables if item.name == table_name), None)
     if table is None:
         raise ServiceError("report_unavailable", "字典中没有这张表", 404)
@@ -651,8 +662,6 @@ def _describe(state: AppState, session: Session, table_name: str) -> dict:
 def _search_products(state: AppState, session: Session, arguments: dict) -> dict:
     from .business import search_products
     from .service import published
-    if state.license is None:
-        raise ServiceError("report_not_purchased", state.license_error or "许可不可用", 403)
     rating = arguments.get("internal_rating")
     net_type = arguments.get("is_net_worth_type")
     if rating is not None and rating not in {1, 2, 3, 4, 5}:
@@ -689,8 +698,6 @@ def _resolve(state: AppState, session: Session, arguments: dict) -> dict:
     from .business import resolve_shares
     from .reports import ReportRequest, _scope_values
     from .service import published
-    if state.license is None:
-        raise ServiceError("report_not_purchased", state.license_error or "许可不可用", 403)
     try:
         request = ReportRequest.model_validate({**arguments, "report_id": "latest_nav"})
     except ValidationError as exc:
@@ -700,17 +707,17 @@ def _resolve(state: AppState, session: Session, arguments: dict) -> dict:
     shares = resolve_shares(state.business, catalog, sale_codes=request.sale_codes, product_codes=request.product_codes, product_ids=request.product_ids, sub_ids=request.sub_ids)
     found_sales = {share["sale_code"] for share in shares}
     found = {share["product_code"] for share in shares}
-    missing = [{"sale_code": code, "reason": "没有有效主份额"} for code in request.sale_codes if code not in found_sales]
-    missing += [{"code": code, "reason": "没有有效主份额"} for code in request.product_codes if code not in found]
+    missing = [{"sale_code": code, "reason": "没有找到这只子产品"} for code in request.sale_codes if code not in found_sales]
+    missing += [{"code": code, "reason": "没有找到这只子产品"} for code in request.product_codes if code not in found]
     return {"catalog_revision": revision, "shares": shares, "matches": _product_matches(arguments, shares), "missing": missing}
 
 
 def _product_matches(arguments: dict, shares: list[dict]) -> list[dict]:
     specs = (
-        ("sale_code", "sale_codes", "销售代码精确匹配到业务份额", "销售代码对应多个有效主份额，按份额分行"),
-        ("product_code", "product_codes", "登记编码对应唯一有效主份额", "登记编码对应多个有效主份额，按份额分行"),
-        ("product_id", "product_ids", "产品 ID 对应唯一有效主份额", "产品 ID 对应多个有效主份额，按份额分行"),
-        ("sub_id", "sub_ids", "份额 ID 精确匹配", "份额 ID 对应多条记录"),
+        ("sale_code", "sale_codes", "按销售代码找到了这只子产品", "这个销售代码对应好几只子产品"),
+        ("product_code", "product_codes", "找到了唯一的一只子产品", "这个产品有好几只子产品"),
+        ("product_id", "product_ids", "找到了唯一的一只子产品", "这个产品有好几只子产品"),
+        ("sub_id", "sub_ids", "按子产品编号找到了", "这个编号对应了多条记录"),
     )
     matches = []
     for kind, key, single, multiple in specs:
@@ -742,22 +749,18 @@ def _product_matches(arguments: dict, shares: list[dict]) -> list[dict]:
 def _search_catalog(state: AppState, session: Session, arguments: dict) -> dict:
     from .datasets import search_catalog
     from .service import published
-    if state.license is None:
-        raise ServiceError("report_not_purchased", state.license_error or "许可不可用", 403)
     catalog, revision, _head = published(session)
-    found = search_catalog(catalog, str(arguments.get("query") or ""), set(state.license.tables), packages=set(state.license.packages))
+    found = search_catalog(catalog, str(arguments.get("query") or ""), licensed_tables(state), packages=licensed_packages(state))
     return {"catalog_revision": revision, **found}
 
 
 def _describe_dataset(state: AppState, session: Session, dataset_id: str) -> dict:
     from .datasets import describe_dataset
     from .service import published
-    if state.license is None:
-        raise ServiceError("report_not_purchased", state.license_error or "许可不可用", 403)
     if not dataset_id:
         raise ServiceError("need_parameter", "请指定数据集", 422)
     catalog, revision, _head = published(session)
-    found = describe_dataset(catalog, dataset_id, set(state.license.tables), packages=set(state.license.packages))
+    found = describe_dataset(catalog, dataset_id, licensed_tables(state), packages=licensed_packages(state))
     if not found:
         raise ServiceError("report_not_purchased", "这张数据集不在已授权目录中", 403)
     return {"catalog_revision": revision, **found}
@@ -771,24 +774,20 @@ def _query_dataset(state: AppState, session: Session, caller: dict, arguments: d
 def _summarize(state: AppState, session: Session, caller: dict, arguments: dict) -> dict:
     from .analysis import summarize_dataset
     from .service import published, require_generic_query
-    if state.license is None:
-        raise ServiceError("report_not_purchased", state.license_error or "许可不可用", 403)
     require_generic_query(caller)
     catalog, revision, _head = published(session)
-    return summarize_dataset(state.business, catalog, arguments, set(state.license.tables), revision, set(state.license.packages))
+    return summarize_dataset(state.business, catalog, arguments, licensed_tables(state), revision, licensed_packages(state))
 
 
 def _dashboard(state: AppState, session: Session, caller: dict, arguments: dict) -> dict:
     from .analysis import run_dashboard
     from .service import export_weekly, published, require_generic_query
-    if state.license is None:
-        raise ServiceError("report_not_purchased", state.license_error or "许可不可用", 403)
     require_generic_query(caller)
     export = arguments.get("export", False)
     if type(export) is not bool or (export and arguments.get("dashboard") != "aima_weekly"):
         raise ServiceError("need_parameter", "export 是爱玛周报使用的布尔参数", 422)
     catalog, revision, _head = published(session)
-    result = run_dashboard(state.business, catalog, arguments, set(state.license.tables), revision, set(state.license.packages))
+    result = run_dashboard(state.business, catalog, arguments, licensed_tables(state), revision, licensed_packages(state))
     return export_weekly(state, session, caller, arguments, result) if export else result
 
 
@@ -800,11 +799,34 @@ def _dump(payload) -> str:
 _GENERIC_TOOLS = {"query_dataset", "export_result", "summarize_dataset", "run_dashboard"}
 
 
-def _visible_tools(caller: dict) -> list[dict]:
+def _aima_schemas() -> list[dict]:
+    from .aima_tools import tool_schemas
+    return tool_schemas()
+
+
+def _aima_tool_names() -> frozenset[str]:
+    from .aima_tools import AIMA_TOOL_NAMES
+    return AIMA_TOOL_NAMES
+
+
+def _query_aima(state: AppState, name: str, arguments: dict) -> dict:
+    from .aima_tools import query_aima_tool
+    return query_aima_tool(state.business, name, arguments, licensed_packages(state))
+
+
+def _resolve_channel(state: AppState, arguments: dict) -> dict:
+    from .aima_tools import resolve_channel_abbreviation
+    return resolve_channel_abbreviation(state.business, arguments)
+
+
+def _visible_tools(caller: dict, packages: set[str] | None = None) -> list[dict]:
     tools = _tools()
     allowed = caller.get("allowed_reports") or []
     if allowed and "query_dataset" not in allowed:
         tools = [item for item in tools if item["name"] not in _GENERIC_TOOLS]
+    if packages is not None and "customer" not in packages:
+        hidden = _aima_tool_names()
+        tools = [item for item in tools if item["name"] not in hidden]
     return tools
 
 

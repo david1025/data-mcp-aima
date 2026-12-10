@@ -5,6 +5,7 @@ from dataclasses import dataclass
 
 from sqlalchemy import text
 from sqlalchemy.engine import Engine, make_url
+from sqlalchemy.exc import SQLAlchemyError
 
 from .settings import SettingsError
 
@@ -12,7 +13,11 @@ WRITE_PRIVILEGES = {
     "ALL", "ALL PRIVILEGES", "INSERT", "UPDATE", "DELETE", "CREATE", "DROP", "ALTER", "INDEX",
     "REFERENCES", "CREATE VIEW", "CREATE ROUTINE", "ALTER ROUTINE", "EXECUTE", "TRIGGER", "EVENT",
     "CREATE USER", "CREATE TABLESPACE", "GRANT OPTION", "RELOAD", "SHUTDOWN", "FILE", "SUPER",
+    "LOAD", "LOAD_PRIV", "ADMIN_PRIV", "NODE_PRIV", "GRANT_PRIV",
+    "INSERT_PRIV", "UPDATE_PRIV", "DELETE_PRIV", "CREATE_PRIV", "DROP_PRIV", "ALTER_PRIV",
 }
+SELECT_PRIVILEGES = {"SELECT", "SELECT_PRIV"}
+ROLE_GRANT = re.compile(r"GRANT\s+'[^']+'\s+TO\s+", re.IGNORECASE)
 GRANT_PATTERN = re.compile(r"GRANT\s+(.+?)\s+ON\s+", re.IGNORECASE)
 
 
@@ -69,13 +74,15 @@ def grants_are_readonly(statements: list[str]) -> bool:
         return False
     saw_select = False
     for statement in statements:
+        if ROLE_GRANT.match(statement.strip()):
+            continue
         matched = GRANT_PATTERN.search(statement)
         if matched is None:
             return False
         privileges = privilege_names(matched.group(1))
         if not privileges or privileges & WRITE_PRIVILEGES:
             return False
-        if "SELECT" in privileges:
+        if privileges & SELECT_PRIVILEGES:
             saw_select = True
     return saw_select
 
@@ -85,7 +92,13 @@ def verify_business_readonly(engine: Engine) -> None:
     if engine.dialect.name != "mysql":
         return
     with engine.connect() as connection:
-        rows = connection.execute(text("SHOW GRANTS FOR CURRENT_USER()")).all()
+        try:
+            rows = connection.execute(text("SHOW GRANTS FOR CURRENT_USER()")).all()
+        except SQLAlchemyError:
+            from .sources import engine_meta
+            if engine_meta(engine).get("business_dialect") != "doris":
+                raise
+            rows = connection.execute(text("SHOW GRANTS")).all()
     statements = [row[0].decode() if isinstance(row[0], bytes) else str(row[0]) for row in rows]
     if not grants_are_readonly(statements):
         raise SettingsError("理财数据库账号不能有插入、更新、删除或建表权限")

@@ -42,12 +42,12 @@ ROLE_ENTITY = {
 }
 
 ROLE_GRAIN = {
-    "product": "一只母产品一行",
-    "share": "一只业务份额一行",
-    "nav": "一只份额在一个披露日的一条净值",
-    "disclosed_return": "一只份额在一个计算日的一条披露收益",
-    "evaluation": "一只份额的一条评价",
-    "other": "字典中的一行",
+    "product": "一行是一只产品",
+    "share": "一行是一只子产品",
+    "nav": "一行是一只子产品在某一天公布的净值",
+    "disclosed_return": "一行是一只子产品在某一天公布的收益",
+    "evaluation": "一行是一只子产品的一条评价",
+    "other": "一行是一条记录",
 }
 
 # 爱玛周报首批做深的字段。其余可查字段仍可取数，但不算已验证分析。
@@ -207,11 +207,11 @@ def _dataset(catalog: CatalogBody, dataset_id: str, tables: list[TableDoc], temp
     entity = primary.entity or _entity_for(primary, template) or ROLE_ENTITY.get(primary.role, "")
     grain = primary.grain or ROLE_GRAIN.get(primary.role, ROLE_GRAIN["other"])
     if primary.storage_kind == "latest":
-        grain = "最新快照中的一行。" + grain
+        grain = "这是最新的一条。" + grain
     elif primary.storage_kind == "history":
-        grain = "历史表中的一行。" + grain
+        grain = "这是历史记录里的一条。" + grain
     elif primary.storage_kind == "supplement":
-        grain = "补充表中的一行。" + grain
+        grain = "这是补充记录里的一条。" + grain
     keys = list(source.keys or primary.keys)
     return {
         "id": dataset_id,

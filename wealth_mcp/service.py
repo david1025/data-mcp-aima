@@ -35,22 +35,22 @@ class AppState:
         self.settings = settings
         assert_separate(settings.platform_url, settings.business_url)
         self.sessions = db.init_platform(settings)
-        self.business: Engine = business_engine(settings.business_url)
+        self.business: Engine = business_engine(
+            settings.business_url,
+            dialect_kind=settings.business_dialect,
+            databases=settings.business_databases,
+        )
         verify_business_readonly(self.business)
         self.license_error = ""
         self.license: LicenseDocument | None = self._read_license()
 
     def _read_license(self) -> LicenseDocument | None:
         if not self.settings.license_file.exists() or not self.settings.license_public_key.exists():
-            self.license_error = "尚未配置许可文件"
             return None
         try:
-            document = load_license(self.settings.license_file, self.settings.license_public_key, today=today())
-        except LicenseError as exc:
-            self.license_error = exc.message
+            return load_license(self.settings.license_file, self.settings.license_public_key, today=today())
+        except LicenseError:
             return None
-        self.license_error = ""
-        return document
 
     def reload_license(self) -> None:
         self.license = self._read_license()
@@ -69,10 +69,21 @@ def published(session: Session):
     return parse_catalog(head.published_body), head.published_revision, head
 
 
-def sync_draft(state: AppState, session: Session) -> dict:
+def licensed_tables(state: AppState) -> set[str] | None:
     if state.license is None:
-        raise ServiceError("report_unavailable", state.license_error or "许可不可用", 409)
-    inspected, unauthorized = inspect_schema(state.business, set(state.license.tables))
+        return None
+    return set(state.license.tables)
+
+
+def licensed_packages(state: AppState) -> set[str]:
+    from .license import PACKAGES
+    if state.license is None:
+        return set(PACKAGES)
+    return set(state.license.packages)
+
+
+def sync_draft(state: AppState, session: Session) -> dict:
+    inspected, unauthorized = inspect_schema(state.business, licensed_tables(state))
     head = db.catalog_head(session)
     draft = parse_catalog(head.draft_body or {})
     merge_inspection(draft, inspected, unauthorized)
@@ -132,8 +143,6 @@ def purge_exports(state: AppState, session: Session) -> int:
 
 def execute(state: AppState, session: Session, caller: dict, payload: dict, *, actor_type: str, preview: bool) -> dict:
     purge_exports(state, session)
-    if state.license is None:
-        raise ServiceError("report_not_purchased", state.license_error or "许可不可用", 403)
     try:
         request = ReportRequest.model_validate(payload)
     except ValidationError as exc:
@@ -142,7 +151,7 @@ def execute(state: AppState, session: Session, caller: dict, payload: dict, *, a
     site = db.site_state(session)
     try:
         result, rows, notes = run_report(
-            state.business, catalog, revision, set(state.license.packages), request,
+            state.business, catalog, revision, licensed_packages(state), request,
             caller, share_limit=site.share_limit, preview=preview,
         )
     except ServiceError as exc:
@@ -308,15 +317,13 @@ def export_weekly(state: AppState, session: Session, caller: dict, payload: dict
 
 def execute_dataset(state: AppState, session: Session, caller: dict, payload: dict, *, actor_type: str, export: bool) -> dict:
     purge_exports(state, session)
-    if state.license is None:
-        raise ServiceError("report_not_purchased", state.license_error or "许可不可用", 403)
     require_generic_query(caller)
     catalog, revision, _head = published(session)
     from .query import run_dataset_query
     try:
         result = run_dataset_query(
-            state.business, catalog, payload, set(state.license.tables), revision, export=export,
-            packages=set(state.license.packages),
+            state.business, catalog, payload, licensed_tables(state), revision, export=export,
+            packages=licensed_packages(state),
         )
     except ServiceError as exc:
         audit(session, actor_type, caller["subject"], "mcp.query_dataset", "error",
@@ -372,9 +379,7 @@ def overview(state: AppState, session: Session) -> dict:
     head = db.catalog_head(session)
     site = db.site_state(session)
     alerts = []
-    if state.license is None:
-        alerts.append({"level": "error", "message": state.license_error or "许可不可用"})
-    elif (state.license.expires_on - today()).days <= 30:
+    if state.license is not None and (state.license.expires_on - today()).days <= 30:
         alerts.append({"level": "warning", "message": f"许可将于 {state.license.expires_on.isoformat()} 到期"})
     probe_state = site.last_probe or {}
     if probe_state and not probe_state.get("ok"):
@@ -389,9 +394,9 @@ def overview(state: AppState, session: Session) -> dict:
         for problem in partition_problems(catalog.tables):
             alerts.append({"level": "error", "message": problem})
         formula = catalog.formulas.get("max_drawdown")
-        if state.license and "nav" in state.license.packages and (formula is None or formula.status != "published"):
+        if "nav" in licensed_packages(state) and (formula is None or formula.status != "published"):
             alerts.append({"level": "warning", "message": "最大回撤公式尚未发布"})
-    packages = set(state.license.packages) if state.license else set()
+    packages = licensed_packages(state)
     recent = session.scalars(select(AuditEvent).where(AuditEvent.action == "mcp.run_report").order_by(AuditEvent.id.desc()).limit(8)).all()
     return {
         "tokens_enabled": enabled,
@@ -422,9 +427,15 @@ def _connection_view(url: str, access: str, last_probe=None) -> dict:
 
 
 def source_view(state: AppState, site) -> dict:
+    from .sources import database_roles
+    business = _connection_view(state.settings.business_url, "read_only", site.last_probe)
+    if state.settings.business_dialect == "doris":
+        selected = set(state.settings.business_databases)
+        business["engine"] = "doris"
+        business["databases"] = [item for item in database_roles() if item["name"] in selected]
     return {
         "platform": _connection_view(state.settings.platform_url, "read_write"),
-        "business": _connection_view(state.settings.business_url, "read_only", site.last_probe),
+        "business": business,
     }
 
 
@@ -484,12 +495,10 @@ def _audit_view(item: AuditEvent) -> dict:
 
 
 def import_dictionary(state: AppState, session: Session, payload: bytes, filename: str, *, apply: bool) -> dict:
-    if state.license is None:
-        raise ServiceError("report_not_purchased", state.license_error or "许可不可用", 403)
     head = db.catalog_head(session)
     draft = parse_catalog(head.draft_body or {})
     try:
-        diff, updated = prepare_dictionary(draft, payload, filename, set(state.license.tables))
+        diff, updated = prepare_dictionary(draft, payload, filename, licensed_tables(state))
     except ValueError as exc:
         raise ServiceError("invalid_file", str(exc), 422) from exc
     if apply:

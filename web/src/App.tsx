@@ -1,30 +1,19 @@
 import {
-  AuditOutlined, BookOutlined, DashboardOutlined, DatabaseOutlined, FileExcelOutlined,
-  KeyOutlined, LogoutOutlined, SettingOutlined, TeamOutlined, UserOutlined,
+  AuditOutlined, BookOutlined, FileExcelOutlined, KeyOutlined, LogoutOutlined, UserOutlined,
 } from '@ant-design/icons';
 import { ProLayout } from '@ant-design/pro-components';
 import { App as AntApp, Button, Dropdown, Form, Input, Spin, Typography } from 'antd';
 import { useEffect, useState } from 'react';
 import { Link, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { api, setCsrf, type Profile } from './api';
-import {
-  AdminsPage, AuditPage, DictionaryPage, EntitlementsPage, ExportsPage, OverviewPage, ReportsPage,
-  RulesPage, SettingsPage, SourcePage, TokensPage,
-} from './pages';
+import { AuditPage, DictionaryPage, ExportsPage, TokensPage } from './pages';
 import './styles.css';
 
 const items = [
-  { path: '/overview', name: '工作台', icon: <DashboardOutlined />, group: '概览' },
-  { path: '/source', name: '数据源', icon: <DatabaseOutlined />, group: '接入', admin: true },
-  { path: '/entitlements', name: '已购数据', icon: <DatabaseOutlined />, group: '接入', admin: true },
-  { path: '/dictionary', name: '数据字典', icon: <BookOutlined />, group: '治理', admin: true },
-  { path: '/rules', name: '业务口径', icon: <BookOutlined />, group: '治理', admin: true },
-  { path: '/reports', name: '报表目录', icon: <FileExcelOutlined />, group: '治理', admin: true },
-  { path: '/tokens', name: '调用令牌', icon: <KeyOutlined />, group: '访问', admin: true },
-  { path: '/exports', name: '导出记录', icon: <FileExcelOutlined />, group: '访问' },
-  { path: '/audit', name: '调用审计', icon: <AuditOutlined />, group: '访问' },
-  { path: '/admins', name: '后台账号', icon: <TeamOutlined />, group: '系统', admin: true },
-  { path: '/settings', name: '站点设置', icon: <SettingOutlined />, group: '系统', admin: true },
+  { path: '/tokens', name: '调用令牌', icon: <KeyOutlined />, admin: true },
+  { path: '/dictionary', name: '数据字典', icon: <BookOutlined />, admin: true },
+  { path: '/audit', name: '调用审计', icon: <AuditOutlined /> },
+  { path: '/exports', name: '导出记录', icon: <FileExcelOutlined /> },
 ];
 
 export function App() {
@@ -35,7 +24,7 @@ export function App() {
   if (profile === undefined) return <div style={{ display: 'grid', placeItems: 'center', minHeight: '100vh' }}><Spin /></div>;
   return (
     <Routes>
-      <Route path="/login" element={profile ? <Navigate to="/overview" replace /> : <Login onSuccess={setProfile} />} />
+      <Route path="/login" element={profile ? <Navigate to="/tokens" replace /> : <Login onSuccess={setProfile} />} />
       <Route path="/*" element={profile ? <Shell profile={profile} onLogout={() => setProfile(null)} /> : <Navigate to="/login" replace />} />
     </Routes>
   );
@@ -49,7 +38,7 @@ function Login({ onSuccess }: { onSuccess: (profile: Profile) => void }) {
       <section className="login-brand">
         <Typography.Text style={{ color: 'rgba(255,255,255,.65)' }}>理财数据 MCP</Typography.Text>
         <h1>管理后台</h1>
-        <p>维护已购买的数据字典和业务口径，为每个 Agent 签发调用令牌。取数和报表计算在服务端完成。</p>
+        <p>签发调用令牌，维护数据字典，查看调用审计和导出记录。数据库连接写在配置文件里。</p>
       </section>
       <section className="login-panel">
         <div className="login-card">
@@ -101,7 +90,7 @@ function Shell({ profile, onLogout }: { profile: Profile; onLogout: () => void }
       fixedHeader
       location={{ pathname: location.pathname }}
       route={{ path: '/', routes }}
-      menuItemRender={(item, dom) => <Link to={item.path || '/overview'}>{dom}</Link>}
+      menuItemRender={(item, dom) => <Link to={item.path || '/tokens'}>{dom}</Link>}
       avatarProps={{
         icon: <UserOutlined />,
         title: profile.display_name,
@@ -113,18 +102,11 @@ function Shell({ profile, onLogout }: { profile: Profile; onLogout: () => void }
       }}
     >
       <Routes>
-        <Route path="/overview" element={<OverviewPage />} />
-        <Route path="/source" element={<SourcePage />} />
-        <Route path="/entitlements" element={<EntitlementsPage />} />
-        <Route path="/dictionary" element={<DictionaryPage />} />
-        <Route path="/rules" element={<RulesPage />} />
-        <Route path="/reports" element={<ReportsPage />} />
         <Route path="/tokens" element={<TokensPage />} />
-        <Route path="/exports" element={<ExportsPage />} />
+        <Route path="/dictionary" element={<DictionaryPage />} />
         <Route path="/audit" element={<AuditPage />} />
-        <Route path="/admins" element={<AdminsPage />} />
-        <Route path="/settings" element={<SettingsPage />} />
-        <Route path="*" element={<Navigate to="/overview" replace />} />
+        <Route path="/exports" element={<ExportsPage />} />
+        <Route path="*" element={<Navigate to="/tokens" replace />} />
       </Routes>
     </ProLayout>
   );

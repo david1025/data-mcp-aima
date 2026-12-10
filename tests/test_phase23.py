@@ -4,6 +4,7 @@ from sqlalchemy import create_engine, text
 
 from wealth_mcp.analysis import run_dashboard, summarize_dataset
 from wealth_mcp.catalog import Binding, CatalogBody, FieldDoc, RuleDoc, TableDoc
+from wealth_mcp.errors import ServiceError
 from wealth_mcp.query import run_dataset_query
 
 
@@ -116,16 +117,26 @@ def test_series_fee_and_assets_follow_published_relations():
     assert series["rows"] == [["C1"]]
     assert series["related_sheets"][0]["row_count"] == 2
 
-    fee = run_dataset_query(engine, catalog, {
+    fee_payload = {
         "dataset": "table:lh_dc_wealth_sub_product",
         "fields": ["sub_id"],
         "sub_ids": ["S1"],
         "as_of": "2026-08-01",
         "attach": [{"dataset": "table:lh_dc_wealth_commision_charge", "fields": ["sales_fee", "source_type"]}],
-    }, licensed, 1, export=False)
+    }
+    try:
+        run_dataset_query(engine, catalog, fee_payload, licensed, 1, export=False)
+    except ServiceError as exc:
+        assert exc.code == "need_confirmation"
+        assert exc.extra["parameter"] == "fee_source"
+    else:
+        raise AssertionError("未区分费率来源时应当停下")
+    fee = run_dataset_query(engine, catalog, {**fee_payload, "fee_source": "2"}, licensed, 1, export=False)
     assert fee["row_count"] == 1
-    assert fee["related_sheets"][0]["row_count"] == 2
-    assert "0.90" not in str(fee["related_sheets"])
+    assert "0.25" in str(fee["rows"])
+    assert "0.90" not in str(fee)
+    assert "0.20" not in str(fee)
+    assert "现在实际在收的" in fee["summary"]
 
     assets = run_dataset_query(engine, catalog, {
         "dataset": "table:lh_dc_wealth_product",

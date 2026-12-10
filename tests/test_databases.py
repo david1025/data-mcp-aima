@@ -31,4 +31,10 @@ def test_business_grants_allow_select_only():
     ])
     assert not grants_are_readonly(["GRANT SELECT, INSERT ON `wealth`.* TO `wealth_ro`@`%`"])
     assert not grants_are_readonly(["GRANT ALL PRIVILEGES ON `wealth`.* TO `wealth_ro`@`%`"])
+    assert grants_are_readonly([
+        "GRANT 'read_only' TO 'wealth_ro'@'%'",
+        "GRANT SELECT_PRIV ON ods_lhzp.* TO 'wealth_ro'@'%'",
+        "GRANT SELECT_PRIV ON cdm.* TO 'wealth_ro'@'%'",
+    ])
+    assert not grants_are_readonly(["GRANT SELECT_PRIV, LOAD_PRIV ON cdm.* TO 'wealth_ro'@'%'"])
     assert not grants_are_readonly([])

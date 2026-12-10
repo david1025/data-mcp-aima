@@ -106,7 +106,7 @@ def test_generic_tools_add_a_column_export_and_keep_related_rows_separate(admin)
     assert queried["row_count"] == 2
     assert "有效标志" in queried["columns"]
     assert ["S1", "2026-01-02", "1.02", 1] in queried["rows"]
-    assert "没有求和" in queried["summary"]
+    assert "没有做合计" in queried["summary"]
 
     exported = _tool(client.post("/mcp", headers=headers, json=_call("export_result", {
         "dataset": "series:product_net_worth_history",
@@ -133,12 +133,16 @@ def test_generic_tools_add_a_column_export_and_keep_related_rows_separate(admin)
     assert attached["rows"][0][-1] == "C12345"
     assert attached["related_sheets"] == []
 
-    spread = _tool(client.post("/mcp", headers=headers, json=_call("query_dataset", {
+    share_query = {
         "dataset": "table:lh_dc_wealth_product",
         "fields": ["product_code"],
         "filters": [{"field": "product_code", "op": "eq", "value": "C2"}],
         "attach": [{"dataset": "table:lh_dc_wealth_sub_product", "fields": ["sub_id", "sub_product_name"]}],
-    })))
+    }
+    stopped = _tool(client.post("/mcp", headers=headers, json=_call("query_dataset", share_query)))
+    assert stopped["code"] == "need_confirmation"
+    assert stopped["parameter"] == "share_choice"
+    spread = _tool(client.post("/mcp", headers=headers, json=_call("query_dataset", {**share_query, "share_choice": "all"})))
     assert spread["row_count"] == 1
     assert spread["rows"] == [["C2"]]
     assert spread["related_sheets"][0]["row_count"] == 2
